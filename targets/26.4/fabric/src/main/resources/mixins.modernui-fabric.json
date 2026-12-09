@@ -15,7 +15,6 @@
     "MixinChatScreen",
     "MixinClientTelemetryManager",
     "MixinCommandSuggestions",
-    "MixinContainerScreen",
     "MixinEditBox",
     "MixinFramerateLimitTracker",
     "MixinGameRenderer",
@@ -30,6 +29,7 @@
     "MixinRenderSystem",
     "MixinScreen",
     "MixinSelectionList",
+    "MixinSlotWidget",
     "MixinStringSplitter",
     "MixinWindow"
   ]

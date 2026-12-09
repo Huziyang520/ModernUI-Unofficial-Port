@@ -196,6 +196,7 @@ public class DashboardFragment extends Fragment {
                                 
                                 ----
                                 * Support Minecraft 26.4 适配 Minecraft 26.4
+                                * Fix the 26.4 client failing to start because several mixins still targeted 26.3 members 修复 26.4 客户端启动失败：多个 Mixin 仍指向 26.3 的成员
                                 * The in-game footer now states this build's licence and how it is distributed: licensed under LGPLv3, unofficial distribution by Huziyang520, authorized by BloCamLimb 界面底部版权栏改为声明本非官方版的许可证与分发信息（LGPLv3，由 Huziyang520 非官方分发，经 BloCamLimb 授权）
                                 * The tooltip border style preview now matches the original's rounded four-corner block 提示框边框样式的预览色块恢复为原模组的圆角外观""");
                         var params = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);

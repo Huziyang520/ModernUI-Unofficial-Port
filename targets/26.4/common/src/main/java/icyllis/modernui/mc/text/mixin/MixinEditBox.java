@@ -177,8 +177,7 @@ public abstract class MixinEditBox extends AbstractWidget {
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/EditBox;isEditable:Z",
                     opcode = Opcodes.GETFIELD),
             cancellable = true)
-    public void onRenderWidget(@Nonnull GuiGraphicsExtractor gr, int mouseX, int mouseY, float deltaTicks,
-                               CallbackInfo ci) {
+    public void onRenderWidget(@Nonnull GuiGraphicsExtractor gr, CallbackInfo ci) {
         final TextLayoutEngine engine = TextLayoutEngine.getInstance();
 
         final int color = isEditable ? textColor : textColorUneditable;

@@ -1,1 +1,2 @@
 common/src/main/java/icyllis/modernui/mc/mixin/MixinTextFieldHelper.java
+fabric/src/main/java/icyllis/modernui/mc/mixin/MixinContainerScreen.java

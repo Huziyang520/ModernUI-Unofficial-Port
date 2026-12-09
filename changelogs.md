@@ -9,6 +9,7 @@ Changes from
 * The tooltip border style preview now matches the original's rounded four-corner block 提示框边框样式的预览色块恢复为原模组的圆角外观
 * Fix the client crashing on Linux when clicking "Browse" for the font file: the native dialog is replaced by a zenity/kdialog call on Linux (26.2) 修复 Linux 下点击字体设置“浏览文件”导致客户端崩溃的问题：Linux 改用 zenity/kdialog 打开文件对话框（26.2）
 * Support Minecraft 26.4 适配 Minecraft 26.4
+* Fix the 26.4 client failing to start because several mixins still targeted 26.3 members 修复 26.4 客户端启动失败：多个 Mixin 仍指向 26.3 的成员
 
 ### Modern UI 3.14.9.2.263
 Changes from

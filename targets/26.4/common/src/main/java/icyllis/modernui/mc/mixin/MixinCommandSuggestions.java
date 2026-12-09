@@ -64,10 +64,7 @@ public abstract class MixinCommandSuggestions {
     @Shadow
     public abstract void showSuggestions(boolean b);
 
-    @Inject(method = "updateCommandInfo",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientSuggestionProvider;" +
-                    "getCustomTabSuggestions()Ljava/util/Collection;"),
-            cancellable = true)
+    @Inject(method = "updateCommandInfo", at = @At("HEAD"), cancellable = true)
     private void onUpdateCommandInfo(CallbackInfo ci) {
         if (ModernUIClient.sEmojiShortcodes) {
             String inputValue = input.getValue();
