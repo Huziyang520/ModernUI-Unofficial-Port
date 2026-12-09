@@ -20,7 +20,8 @@ configurations {
 }
 
 loom {
-    accessWidenerPath = project(":common").file("src/main/resources/modernui.classtweaker")
+    def targetAw = rootProject.file("targets/${rootProject.ext.targetName}/common/src/main/resources/modernui.classtweaker")
+    accessWidenerPath = targetAw.exists() ? targetAw : project(":common").file("src/main/resources/modernui.classtweaker")
     runConfigs.each { it.setIdeConfigGenerated(true) } // Uncomment this if run configs not generated
 }
 
