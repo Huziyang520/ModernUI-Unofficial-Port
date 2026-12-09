@@ -350,37 +350,31 @@ public class FourColorPicker extends RelativeLayout {
         final float centerX = mPreviewBox.centerX();
         final float centerY = mPreviewBox.centerY();
         final float border = mBorderWidth;
-        final float maxRadius = Math.min(right - left, bottom - top) / 2f;
-        final float radius = Math.max(0f, Math.min(mBorderRadius, maxRadius));
+        final float radius = mBorderRadius;
 
         var paint = Paint.obtain();
         paint.setAntiAlias(true);
 
-        // Half the stroke lies inside the outline, so the fills start there and meet it
-        // exactly instead of leaving a dark ring between them.
-        final float inset = border * 0.5f;
-
-        // Each quadrant rounds only its outer corner, so the four fills form exactly one
-        // rounded rectangle and nothing can stick out past that outline.
+        // Each quadrant is a fully rounded rectangle, so every corner is round and the
+        // four fills leave a soft notch at the seams; the fill stops short of the stroke
+        // by a full border width, keeping the outline distinct from the colours.
         paint.setColor(mColors[0]);
-        canvas.drawRoundRect(left + inset, top + inset, centerX, centerY,
-                radius, 0f, 0f, 0f, paint);
+        canvas.drawRoundRect(left + border, top + border, centerX - 1, centerY - 1,
+                radius, paint);
         paint.setColor(mColors[1]);
-        canvas.drawRoundRect(centerX, top + inset, right - inset, centerY,
-                0f, radius, 0f, 0f, paint);
+        canvas.drawRoundRect(centerX + 1, top + border, right - border, centerY - 1,
+                radius, paint);
         paint.setColor(mColors[2]);
-        canvas.drawRoundRect(centerX, centerY, right - inset, bottom - inset,
-                0f, 0f, radius, 0f, paint);
+        canvas.drawRoundRect(centerX + 1, centerY + 1, right - border, bottom - border,
+                radius, paint);
         paint.setColor(mColors[3]);
-        canvas.drawRoundRect(left + inset, centerY, centerX, bottom - inset,
-                0f, 0f, 0f, radius, paint);
+        canvas.drawRoundRect(left + border, centerY + 1, centerX - 1, bottom - border,
+                radius, paint);
 
-        if (border > 0f) {
-            paint.setColor(mBorderColor);
-            paint.setStyle(Paint.STROKE);
-            paint.setStrokeWidth(border);
-            canvas.drawRoundRect(left, top, right, bottom, radius, paint);
-        }
+        paint.setColor(mBorderColor);
+        paint.setStyle(Paint.STROKE);
+        paint.setStrokeWidth(border);
+        canvas.drawRoundRect(left, top, right, bottom, radius, paint);
         paint.recycle();
     }
 

@@ -192,13 +192,11 @@ public class DashboardFragment extends Fragment {
                         tv.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
                         tv.setMovementMethod(LinkMovementMethod.getInstance());
                         markflow.setMarkdown(tv, I18n.get("gui.modernui.whatsNewIn_s",
-                                "Modern UI 3.14.9.2.263") + """
+                                "Modern UI 3.14.9.3.263") + """
                                 
                                 ----
-                                * Fix 3D world text blurring at low GUI scales: signs, name tags and text displays now use the Modern Text Engine at a GUI-independent SDF density 修复 3D 世界文本（告示牌、命名牌、文本展示）在低 GUI 缩放下变糊的问题：改用现代文本引擎，SDF 密度不再随 GUI 缩放变化
-                                * Fix glowing sign text: one continuous SDF outline replaces the eight offset copies, removing the blurred halo and the seams 修复发光告示牌文字：以单次连续 SDF 描边替代八份偏移副本，消除糊团与细缝
-                                * Full edition: fix the "Browse File" button in the font settings page (wrong reflection argument count) 完整版：修复字体设置页“浏览文件”按钮（反射实参个数错误）
-                                * Fix the adaptive tooltip border turning common items grey-white: only the hover name line is used now, so common items keep the configured border colour 修复动态提示框边框把普通物品染成灰白的问题：现在只取物品名所在行，普通物品保持配置的边框颜色""");
+                                * The in-game footer now states this build's licence and how it is distributed: licensed under LGPLv3, unofficial distribution by Huziyang520, authorized by BloCamLimb 界面底部版权栏改为声明本非官方版的许可证与分发信息（LGPLv3，由 Huziyang520 非官方分发，经 BloCamLimb 授权）
+                                * The tooltip border style preview now matches the original's rounded four-corner block 提示框边框样式的预览色块恢复为原模组的圆角外观""");
                         var params = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
                         params.bottomMargin = content.dp(20);
                         inner.addView(tv, params);
@@ -235,7 +233,7 @@ public class DashboardFragment extends Fragment {
         {
             var tv = new TextView(getContext());
             tv.setTextSize(12);
-            tv.setText("Copyright © 2019-2026 BloCamLimb. All rights reserved.");
+            tv.setText("Licensed under LGPLv3. Unofficial distribution by Huziyang520. Authorized by BloCamLimb.");
             var params = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             params.gravity = Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM;

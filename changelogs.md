@@ -1,6 +1,29 @@
 Changelogs
 ===
 
+### Modern UI 3.14.9.3.264
+Changes from
+* 3.14.9.2 → 3.14.9.3.264 for Minecraft 26.4
+#### All Extensions 26.4
+* Support Minecraft 26.4 适配 Minecraft 26.4
+* The in-game footer now states this build's licence and how it is distributed: licensed under LGPLv3, unofficial distribution by Huziyang520, authorized by BloCamLimb 界面底部版权栏改为声明本非官方版的许可证与分发信息（LGPLv3，由 Huziyang520 非官方分发，经 BloCamLimb 授权）
+* The tooltip border style preview now matches the original's rounded four-corner block 提示框边框样式的预览色块恢复为原模组的圆角外观
+
+### Modern UI 3.14.9.3.263
+Changes from
+* 3.14.9.2 → 3.14.9.3.263 for Minecraft 26.3
+#### All Extensions 26.3
+* The in-game footer now states this build's licence and how it is distributed: licensed under LGPLv3, unofficial distribution by Huziyang520, authorized by BloCamLimb 界面底部版权栏改为声明本非官方版的许可证与分发信息（LGPLv3，由 Huziyang520 非官方分发，经 BloCamLimb 授权）
+* The tooltip border style preview now matches the original's rounded four-corner block 提示框边框样式的预览色块恢复为原模组的圆角外观
+
+### Modern UI 3.14.9.3.262
+Changes from
+* 3.14.9.2 → 3.14.9.3.262 for Minecraft 26.2
+#### All Extensions 26.2
+* The in-game footer now states this build's licence and how it is distributed: licensed under LGPLv3, unofficial distribution by Huziyang520, authorized by BloCamLimb 界面底部版权栏改为声明本非官方版的许可证与分发信息（LGPLv3，由 Huziyang520 非官方分发，经 BloCamLimb 授权）
+* The tooltip border style preview now matches the original's rounded four-corner block 提示框边框样式的预览色块恢复为原模组的圆角外观
+* Fix the client crashing on Linux when clicking "Browse" for the font file: the native dialog is replaced by a zenity/kdialog call on Linux 修复 Linux 下点击字体设置“浏览文件”导致客户端崩溃的问题：Linux 改用 zenity/kdialog 打开文件对话框
+
 ### Modern UI 3.14.9.2.263
 Changes from
 * 3.14.9.1 → 3.14.9.2.263 for Minecraft 26.3

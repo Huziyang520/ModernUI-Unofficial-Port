@@ -35,3 +35,6 @@ build_*.txt
 # font pack: only the jar is the build input
 libs/ModernUI-Fonts-5.0/
 libs/ModernUI-Fonts-5.0 .zip
+
+# stray decompiled/compile output at repo root
+/net/
