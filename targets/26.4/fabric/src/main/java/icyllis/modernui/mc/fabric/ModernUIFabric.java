@@ -44,7 +44,9 @@ public class ModernUIFabric extends ModernUIMod implements ModInitializer {
 
         ModConfigEvents.loading(ModernUI.ID).register(ConfigImpl::reloadCommon);
         ModConfigEvents.reloading(ModernUI.ID).register(ConfigImpl::reloadCommon);
-        ConfigRegistry.INSTANCE.register(ModernUI.ID, ModConfig.Type.SYNCED, ConfigImpl.COMMON_SPEC,
+        // ConfigRegistry only opens the file immediately for non-SYNCED types; SYNCED is opened when a
+        // server starts, which left the common config unloaded on the title screen. LOCAL is its successor.
+        ConfigRegistry.INSTANCE.register(ModernUI.ID, ModConfig.Type.LOCAL, ConfigImpl.COMMON_SPEC,
                 ModernUI.NAME_CPT + "/common.toml");
 
         LOGGER.info(MARKER, "Initialized Modern UI");

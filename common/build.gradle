@@ -3,7 +3,10 @@ plugins {
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/modernui.classtweaker")
+    // The target may rename vanilla classes (26.4 split SliderableOrCyclableValueSet), so the
+    // tweaker has to follow the target that is actually being compiled against.
+    def targetAw = rootProject.file("targets/${rootProject.ext.targetName}/common/src/main/resources/modernui.classtweaker")
+    accessWidenerPath = targetAw.exists() ? targetAw : file("src/main/resources/modernui.classtweaker")
 }
 
 rootProject.ext.applyTargetSources(project, 'common')

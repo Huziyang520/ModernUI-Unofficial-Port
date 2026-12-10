@@ -10,6 +10,8 @@ Changes from
 * Fix the client crashing on Linux when clicking "Browse" for the font file: the native dialog is replaced by a zenity/kdialog call on Linux (26.2) 修复 Linux 下点击字体设置“浏览文件”导致客户端崩溃的问题：Linux 改用 zenity/kdialog 打开文件对话框（26.2）
 * Support Minecraft 26.4 适配 Minecraft 26.4
 * Fix the 26.4 client failing to start: outdated mixin targets, and text shaders still using the removed IS_GUI/IS_SEE_THROUGH defines 修复 26.4 客户端启动失败：Mixin 目标过期、文本着色器仍使用已移除的 IS_GUI/IS_SEE_THROUGH 宏
+* Fix the 26.4 settings screen crashing when the preferences page is built: the common config was registered as a server-synced config, so it stayed unloaded outside a world 修复 26.4 设置界面在构建“偏好设置”页时崩溃的问题：公共配置被注册成服务器同步配置，离开世界后始终处于未加载状态
+* Fix the 26.4 background blur failing on every session and flooding the log: the post chain referenced a full-screen quad shader that 26.4 removed, and the vanilla blur pass is used again 修复 26.4 背景模糊每次会话都失败并刷日志的问题：后处理链引用了 26.4 已移除的全屏四边形着色器，改回使用原版模糊
 
 ### Modern UI 3.14.9.2.263
 Changes from

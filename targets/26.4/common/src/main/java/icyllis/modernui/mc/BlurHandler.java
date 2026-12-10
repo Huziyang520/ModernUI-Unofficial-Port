@@ -18,42 +18,22 @@
 
 package icyllis.modernui.mc;
 
-import net.minecraft.client.gui.GuiPipeline;
-import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
-import net.minecraft.client.gui.GuiPipeline;
 import icyllis.modernui.animation.ColorEvaluator;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.*;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.resources.Identifier;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.client.gui.GuiPipeline;
 import org.apache.commons.lang3.StringUtils;
-import net.minecraft.client.gui.GuiPipeline;
 import org.apache.logging.log4j.Marker;
-import net.minecraft.client.gui.GuiPipeline;
 import org.apache.logging.log4j.MarkerManager;
-import net.minecraft.client.gui.GuiPipeline;
 import org.joml.Matrix3x2f;
-import net.minecraft.client.gui.GuiPipeline;
 import org.lwjgl.openal.AL10;
 
-import net.minecraft.client.gui.GuiPipeline;
 import javax.annotation.Nonnull;
-import net.minecraft.client.gui.GuiPipeline;
 import javax.annotation.Nullable;
-import net.minecraft.client.gui.GuiPipeline;
 import java.util.*;
 
 /**
@@ -63,8 +43,6 @@ public enum BlurHandler {
     INSTANCE;
 
     private static final Marker MARKER = MarkerManager.getMarker("Blur");
-    private static final Identifier GAUSSIAN_BLUR =
-            ModernUIMod.location("gaussian_blur");
 
     /**
      * Config values
@@ -284,14 +262,5 @@ public enum BlurHandler {
             }
         }
         return (int) radius;
-    }
-
-    // INTERNAL HOOK
-    public void processBlurEffect(GraphicsResourceAllocator resourceAllocator) {
-        PostChain blurEffect = minecraft.getShaderManager().getPostChain(
-                GAUSSIAN_BLUR, LevelTargetBundle.MAIN_TARGETS);
-        if (blurEffect != null) {
-            // MC 26.2: getMainRenderTarget() removed; blur disabled
-        }
     }
 }

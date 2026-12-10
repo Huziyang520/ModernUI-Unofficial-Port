@@ -18,7 +18,6 @@
 
 package icyllis.modernui.mc.mixin;
 
-import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import icyllis.modernui.mc.BlurHandler;
 import icyllis.modernui.mc.UIManager;
 import net.minecraft.client.DeltaTracker;
@@ -33,27 +32,17 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Although we already have a window resize callback in {@link MixinWindow},
- * we must resize the blur effect after the main render target resize.
+ * Feeds the configured blur radius into vanilla's blur pass.
  */
 @Mixin(GameRenderer.class)
 public class MixinGameRenderer {
 
     @Shadow
     @Final
-    private CrossFrameResourcePool resourcePool;
-
-    @Shadow
-    @Final
     private GameRenderState gameRenderState;
 
-    @Inject(method = "processBlurEffect", at = @At("HEAD"), cancellable = true)
-    private void onProcessBlurEffect(CallbackInfo ci) {
-        if (BlurHandler.sOverrideVanillaBlur) {
-            BlurHandler.INSTANCE.processBlurEffect(resourcePool);
-            ci.cancel();
-        }
-    }
+    // MC 26.4 renamed the post-chain screen quad shader, so the Modern UI gaussian post chain cannot be
+    // built anymore; vanilla's own blur runs instead (do not cancel processBlurEffect).
 
     @ModifyArg(method = "render",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update" +
