@@ -199,6 +199,7 @@ public class DashboardFragment extends Fragment {
                                 * Fix the 26.4 client failing to start: outdated mixin targets, and text shaders still using the removed IS_GUI/IS_SEE_THROUGH defines 修复 26.4 客户端启动失败：Mixin 目标过期、文本着色器仍使用已移除的 IS_GUI/IS_SEE_THROUGH 宏
                                 * Fix the 26.4 settings screen crashing when the preferences page is built: the common config was registered as a server-synced config, so it stayed unloaded outside a world 修复 26.4 设置界面在构建“偏好设置”页时崩溃的问题：公共配置被注册成服务器同步配置，离开世界后始终处于未加载状态
                                 * Fix the 26.4 background blur failing on every session and flooding the log: the post chain referenced a full-screen quad shader that 26.4 removed, and the vanilla blur pass is used again 修复 26.4 背景模糊每次会话都失败并刷日志的问题：后处理链引用了 26.4 已移除的全屏四边形着色器，改回使用原版模糊
+                                * Fix the 26.4 screens not reacting to the mouse: 26.4 reports the cursor in GUI-scaled units, while the UI works in framebuffer pixels 修复 26.4 界面鼠标点击无反应的问题：26.4 的光标坐标是 GUI 缩放单位，而界面按帧缓冲像素工作
                                 * The in-game footer now states this build's licence and how it is distributed: licensed under LGPLv3, unofficial distribution by Huziyang520, authorized by BloCamLimb 界面底部版权栏改为声明本非官方版的许可证与分发信息（LGPLv3，由 Huziyang520 非官方分发，经 BloCamLimb 授权）
                                 * The tooltip border style preview now matches the original's rounded four-corner block 提示框边框样式的预览色块恢复为原模组的圆角外观""");
                         var params = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);

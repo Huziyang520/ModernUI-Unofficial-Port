@@ -326,6 +326,22 @@ public abstract class UIManager implements LifecycleOwner {
     private final Runnable mCommitCharInput = this::commitCharInput;
     private final Runnable mSyntheticHoverMove = () -> onHoverMove(false);
 
+    // MC 26.4: MouseHandler#getScaledXPos reports GUI-scaled units (it divides by guiScale),
+    // while the view system works in framebuffer pixels, see resize().
+    private float cursorPixelX(@Nonnull Window window) {
+        final int scaledWidth = window.getGuiScaledWidth();
+        return scaledWidth > 0
+                ? (float) (minecraft.mouseHandler.getScaledXPos(window) * window.getWidth() / scaledWidth)
+                : 0.0f;
+    }
+
+    private float cursorPixelY(@Nonnull Window window) {
+        final int scaledHeight = window.getGuiScaledHeight();
+        return scaledHeight > 0
+                ? (float) (minecraft.mouseHandler.getScaledYPos(window) * window.getHeight() / scaledHeight)
+                : 0.0f;
+    }
+
     protected UIManager() {
         //MuiModApi.addOnScrollListener(this::onScroll);
         MuiModApi.addOnScreenChangeListener(this::onScreenChange);
@@ -653,8 +669,9 @@ public abstract class UIManager implements LifecycleOwner {
     @MainThread
     public void onHoverMove(boolean natural) {
         final long now = Core.timeNanos();
-        float x = (float) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
-        float y = (float) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+        final Window window = minecraft.getWindow();
+        float x = cursorPixelX(window);
+        float y = cursorPixelY(window);
         MotionEvent event = MotionEvent.obtain(now, MotionEvent.ACTION_HOVER_MOVE,
                 x, y, 0);
         mRoot.enqueueInputEvent(event);
@@ -670,9 +687,8 @@ public abstract class UIManager implements LifecycleOwner {
         if (mScreen != null) {
             final long now = Core.timeNanos();
             final Window window = minecraft.getWindow();
-            final MouseHandler mouseHandler = minecraft.mouseHandler;
-            float x = (float) mouseHandler.getScaledXPos(window);
-            float y = (float) mouseHandler.getScaledYPos(window);
+            float x = cursorPixelX(window);
+            float y = cursorPixelY(window);
             int mods = 0;
             if (minecraft.hasControlDown()) {
                 mods |= KeyEvent.META_CONTROL_ON;
@@ -696,8 +712,9 @@ public abstract class UIManager implements LifecycleOwner {
         if (minecraft.gui.overlay() == null && mScreen != null) {
             //ModernUI.LOGGER.info(MARKER, "Button: {} {} {}", event.getButton(), event.getAction(), event.getMods());
             final long now = Core.timeNanos();
-            float x = (float) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
-            float y = (float) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+            final Window window = minecraft.getWindow();
+            float x = cursorPixelX(window);
+            float y = cursorPixelY(window);
             // MC 26.3: MouseHandler.isLeftPressed/isRightPressed/isMiddlePressed are
             // only updated while NO screen is open (verified via javap: onButton
             // jumps to the end when gui.screen() != null, skipping the field writes).
@@ -1251,8 +1268,9 @@ public abstract class UIManager implements LifecycleOwner {
         // screen coordinates to pixels for rendering
         final Window window = minecraft.getWindow();
         final MouseHandler mouseHandler = minecraft.mouseHandler;
-        final double cursorX = mouseHandler.getScaledXPos(window) * (double) window.getGuiScaledWidth() / (double) window.getWidth();
-        final double cursorY = mouseHandler.getScaledYPos(window) * (double) window.getGuiScaledHeight() / (double) window.getHeight();
+        // MC 26.4: getScaledXPos already yields GUI-scaled units with a fractional part
+        final double cursorX = mouseHandler.getScaledXPos(window);
+        final double cursorY = mouseHandler.getScaledYPos(window);
         final int mouseX = (int) cursorX;
         final int mouseY = (int) cursorY;
         final float partialX;

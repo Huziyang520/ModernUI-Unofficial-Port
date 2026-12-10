@@ -77,8 +77,9 @@ public class MenuScreen<T extends @NonNull AbstractContainerMenu>
     @Override
     public void extractRenderState(@Nonnull GuiGraphicsExtractor gr) {
         var window = minecraft.getWindow();
-        int mouseX = (int) (minecraft.mouseHandler.getScaledXPos(window) / window.getGuiScale());
-        int mouseY = (int) (minecraft.mouseHandler.getScaledYPos(window) / window.getGuiScale());
+        // MC 26.4: getScaledXPos is already in GUI-scaled units, same as vanilla's mouseX
+        int mouseX = (int) minecraft.mouseHandler.getScaledXPos(window);
+        int mouseY = (int) minecraft.mouseHandler.getScaledYPos(window);
         float deltaTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
         mHost.render(gr, mouseX, mouseY, deltaTick);
         super.extractRenderState(gr);
