@@ -76,10 +76,12 @@ public abstract class TextRenderType {
             .build();
 
     // GUI text uses the IS_GUI shader define, which also makes the fog varyings absent.
+    // Only ever used with the A8 font atlas, which stores a distance field, so it runs the
+    // field shader as well.
     public static final RenderPipeline PIPELINE_GUI_NORMAL = copyOf(textBase(TextRenderPipelineVariant.GUI))
             .withVertexShader(ModernUIMod.location("core/rendertype_modern_text"))
             .withLocation(ModernUIMod.location("pipeline/modern_text_gui_normal"))
-            .withFragmentShader(ModernUIMod.location("core/rendertype_modern_text_normal"))
+            .withFragmentShader(ModernUIMod.location("core/rendertype_modern_text_sdf_fill"))
             .build();
 
     public static final RenderPipeline PIPELINE_SDF_FILL = copyOf(textBase(TextRenderPipelineVariant.WORLD))
@@ -407,10 +409,14 @@ public abstract class TextRenderType {
         };
     }
 
-    public static GuiPipeline getPipelineForGui(int mode, boolean isBitmapFont) {
+    /**
+     * @param plainTexture true when the run samples an ARGB texture (emoji, bitmap font) that
+     *                     must be read as plain colour, false for the A8 font atlas
+     */
+    public static GuiPipeline getPipelineForGui(int mode, boolean plainTexture) {
         return switch (mode) {
             case MODE_SDF_FILL -> GuiPipeline.of(() -> PIPELINE_GUI_SDF);
-            default -> isBitmapFont
+            default -> plainTexture
                     ? GuiPipeline.TEXT
                     : GuiPipeline.of(() -> PIPELINE_GUI_NORMAL);
         };
@@ -454,10 +460,18 @@ public abstract class TextRenderType {
         };
     }
 
+    /**
+     * The A8 font atlas stores a signed distance field, so every render type that samples it
+     * must run the field shader. The ARGB emoji and bitmap atlases keep plain sampling.
+     */
+    private static boolean isFontAtlas(@Nonnull Identifier texture) {
+        return GlyphManager.FONT_SHEET.equals(texture);
+    }
+
     @Nonnull
     private static RenderType makeNormalType(Identifier texture) {
         return MuiModApi.get().createRenderType("modern_text_normal",
-                RenderSetup.builder(stage -> PIPELINE_NORMAL)
+                RenderSetup.builder(stage -> isFontAtlas(texture) ? PIPELINE_SDF_FILL_WORLD : PIPELINE_NORMAL)
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
@@ -543,7 +557,9 @@ public abstract class TextRenderType {
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> VANILLA_STATES.forEach(RenderStateShard::clearRenderState));*/
         return MuiModApi.get().createRenderType("modern_text_vanilla",
-                RenderSetup.builder(stage -> textBase(TextRenderPipelineVariant.WORLD))
+                RenderSetup.builder(stage -> isFontAtlas(texture)
+                                ? PIPELINE_SDF_FILL_WORLD
+                                : textBase(TextRenderPipelineVariant.WORLD))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
@@ -557,7 +573,9 @@ public abstract class TextRenderType {
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> SEE_THROUGH_STATES.forEach(RenderStateShard::clearRenderState));*/
         return MuiModApi.get().createRenderType("modern_text_see_through",
-                RenderSetup.builder(stage -> textBase(TextRenderPipelineVariant.WORLD_SEE_THROUGH))
+                RenderSetup.builder(stage -> isFontAtlas(texture)
+                                ? PIPELINE_SDF_FILL_SEE_THROUGH
+                                : textBase(TextRenderPipelineVariant.WORLD_SEE_THROUGH))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
@@ -571,7 +589,9 @@ public abstract class TextRenderType {
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> POLYGON_OFFSET_STATES.forEach(RenderStateShard::clearRenderState));*/
         return MuiModApi.get().createRenderType("modern_text_polygon_offset",
-                RenderSetup.builder(stage -> textBase(TextRenderPipelineVariant.WORLD_POLYGON_OFFSET))
+                RenderSetup.builder(stage -> isFontAtlas(texture)
+                                ? PIPELINE_SDF_FILL_POLYGON_OFFSET
+                                : textBase(TextRenderPipelineVariant.WORLD_POLYGON_OFFSET))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()

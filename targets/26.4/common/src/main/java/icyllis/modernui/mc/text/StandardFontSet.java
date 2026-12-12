@@ -224,7 +224,8 @@ public class StandardFontSet extends FontSet {
                                         TextRenderType.getOrCreate(GlyphManager.FONT_SHEET, net.minecraft.client.gui.Font.DisplayMode.NORMAL, true),
                                         TextRenderType.getOrCreate(GlyphManager.FONT_SHEET, net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, true),
                                         TextRenderType.getOrCreate(GlyphManager.FONT_SHEET, net.minecraft.client.gui.Font.DisplayMode.POLYGON_OFFSET, true),
-                                        TextRenderType.getPipelineForGui(TextRenderType.MODE_NORMAL, true)
+                                        // the font atlas holds a distance field, see TextRenderType#isFontAtlas
+                                        TextRenderType.getPipelineForGui(TextRenderType.MODE_SDF_FILL, true)
                                 ),
                                 GlyphManager.getInstance().getFontTexture().textureView(),
                                 glyph.u1,

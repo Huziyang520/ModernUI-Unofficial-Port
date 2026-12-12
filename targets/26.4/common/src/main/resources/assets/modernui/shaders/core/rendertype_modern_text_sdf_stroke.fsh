@@ -27,27 +27,18 @@ layout(location = 3) in vec2 texCoord0;
 
 layout(location = 0) out vec4 fragColor;
 
-// why not try gaussian filter?
+// Keep in sync with GlyphManager#SDF_SPREAD: the A8 font atlas stores a signed distance field.
+const float SDF_SPREAD = 2.0;
+// the outline band sits just outside the glyph edge, in texels
+const float SDF_OUTLINE_OFFSET = 0.15;
+const float SDF_OUTLINE_WIDTH = 0.2;
+
 void main() {
-    vec2 texSize = vec2(textureSize(Sampler0, 0));
-    float dsum = 0.0;
-    float wsum = 0.0;
-    const int nstep = 3;
-    const float w[3] = float[3](1.0,2.0,1.0);
-    for (int i=0; i<nstep; ++i) {
-        for (int j=0; j<nstep; ++j) {
-            vec2 delta = vec2(float(i-1), float(j-1))/texSize;
-            float wij = w[i]*w[j];
-            vec4 samp = textureLod(Sampler0,texCoord0-delta,0.0);
-            float dist = samp.w - 127./255.;
-            dsum += wij * dist;
-            wsum += wij;
-        }
-    }
-    float dist = dsum / wsum;
-    dist = abs(dist + 0.15) - 0.2;
+    // must be BILINEAR sampling, the field is already smooth so it needs no blur
+    float field = textureLod(Sampler0, texCoord0, 0.0).a;
+    float dist = abs((field - 0.5) * (2.0 * SDF_SPREAD) + SDF_OUTLINE_OFFSET) - SDF_OUTLINE_WIDTH;
     vec4 color = vertexColor * ColorModulator;
-    color.a *= 1.0 - clamp(dist / fwidth(dist) + 0.5, 0.0, 1.0);
+    color.a *= 1.0 - clamp(dist / max(fwidth(dist), 1e-4) + 0.5, 0.0, 1.0);
     if (color.a < 0.01) discard;
 #ifdef AFFECTED_BY_FOG_AND_LIGHT
     fragColor = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);

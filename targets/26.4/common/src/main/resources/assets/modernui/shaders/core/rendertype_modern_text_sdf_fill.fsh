@@ -27,18 +27,25 @@ layout(location = 3) in vec2 texCoord0;
 
 layout(location = 0) out vec4 fragColor;
 
+// Keep in sync with GlyphManager#SDF_SPREAD: the A8 font atlas stores a signed distance field,
+// 0.5 on the outline, one texel of distance per 1/(2*SPREAD) of the stored range.
+const float SDF_SPREAD = 2.0;
+// half a texel of thinning, the bilinear reconstruction tends to fatten thin stems
+const float SDF_BIAS = 0.04;
+
 void main() {
     // must be BILINEAR sampling
     vec4 texColor = textureLod(Sampler0, texCoord0, 0.0);
 
-    // apply distance field
-    float dist = texColor.a - 127./255. + 0.04;
+    // signed distance to the outline, in texels, positive inside the glyph
+    float dist = (texColor.a - 0.5) * (2.0 * SDF_SPREAD) + SDF_BIAS;
 
     /*vec2 grad = vec2(dFdx(dist), dFdy(dist));
     float afwidth = 0.7 * length(grad);*/ // L2 norm (exact)
 
+    // the derivative is zero in the saturated interior and exterior, so guard the division
     // Minecraft uses non-premultiplied alpha blending
-    texColor.a = clamp(dist / fwidth(dist) + 0.5, 0.0, 1.0);
+    texColor.a = clamp(dist / max(fwidth(dist), 1e-4) + 0.5, 0.0, 1.0);
 
     vec4 color = texColor * vertexColor * ColorModulator;
     if (color.a < 0.01) discard; // requires alpha test

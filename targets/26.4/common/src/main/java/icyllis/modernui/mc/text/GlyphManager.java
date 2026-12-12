@@ -36,6 +36,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.MipmapGenerator;
 import net.minecraft.client.renderer.texture.MipmapStrategy;
@@ -98,6 +99,21 @@ public class GlyphManager {
      * This value must be less than {@link ModernFontAtlas#CHUNK_SIZE}.
      */
     public static final int IMAGE_SIZE = 256;
+
+    /**
+     * How far the distance stored in one font atlas texel can reach, in texels. The A8 atlas
+     * holds a signed distance field, so the text shaders can rebuild the outline at any scale
+     * instead of relying on the antialiasing of the source bitmap. A wider spread covers a
+     * larger band around the edge but must not exceed {@link #GLYPH_BORDER}, which is the empty
+     * margin kept around every glyph.
+     */
+    public static final float SDF_SPREAD = 2.0f;
+
+    /**
+     * Radius searched for the nearest pixel of the other side of the outline. Must stay
+     * greater than {@link #SDF_SPREAD} so the field is exact inside the useful band.
+     */
+    private static final int SDF_SEARCH_RADIUS = 3;
 
     /**
      * Transparent (alpha zero) black background color for use with BufferedImage.clearRect().
@@ -339,6 +355,7 @@ public class GlyphManager {
             if (mFontAtlas == null) {
                 // we use mipmapping and SDF, so 2px width border around it
                 mFontAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_A8, GLYPH_BORDER, true);
+                registerAtlas(FONT_SHEET, mFontAtlas);
             }
             ModernBakedGlyph glyph = mFontAtlas.getGlyph(key);
             if (glyph != null && glyph.x == Integer.MIN_VALUE) {
@@ -359,6 +376,7 @@ public class GlyphManager {
                 // alpha of sparse emoji (star / tree / gear / trash outlines) until they are
                 // invisible, or is left stale after a resize (level 0 is the only copied one)
                 mEmojiAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_ARGB, 0, true, false);
+                registerAtlas(EMOJI_SHEET, mEmojiAtlas);
             }
             ModernBakedGlyph glyph = mEmojiAtlas.getGlyph(key);
             if (glyph != null && glyph.x == Integer.MIN_VALUE) {
@@ -379,6 +397,7 @@ public class GlyphManager {
                 long key = computeBitmapGlyphKey(bitmapFont, glyphId);
                 if (mBitmapAtlas == null) {
                     mBitmapAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_ARGB, 0, false);
+                    registerAtlas(BITMAP_SHEET, mBitmapAtlas);
                 }
                 ModernBakedGlyph glyph = mBitmapAtlas.getGlyph(key);
                 if (glyph != null && glyph.x == Integer.MIN_VALUE) {
@@ -397,6 +416,24 @@ public class GlyphManager {
             }
         }
         return null;
+    }
+
+    /**
+     * Makes an atlas reachable through its identifier.
+     * <p>
+     * MC 26.4 removed {@code TextureManager#register(Identifier, TextureHandle)}: a handle is
+     * only handed out by {@code getTexture} when a provider was registered for the identifier,
+     * otherwise the missing texture is returned. The 3D world render types bind their sampler
+     * by identifier, so an unregistered atlas turned every world glyph into a solid block of
+     * the text colour.
+     * <p>
+     * {@link ExternalTextureProvider} hands out the very handle given to it and never releases
+     * it, which is what this class wants: the atlas lives here and is re-created on reload.
+     */
+    private static void registerAtlas(@Nonnull Identifier location, @Nonnull TextureHandle atlas) {
+        Minecraft.getInstance().getTextureManager().registerProvider(
+                location, new ExternalTextureProvider(atlas, (id, path) -> {
+                }));
     }
 
     /**
@@ -587,6 +624,8 @@ public class GlyphManager {
 
         final int size = borderedWidth * borderedHeight;
         if (atlas.getMaskFormat() == Engine.MASK_FORMAT_A8) {
+            // the A8 font atlas is sampled as a distance field, see generateSDF
+            generateSDF(mImageData, borderedWidth, borderedHeight);
             for (int i = 0; i < size; i++) {
                 // alpha channel for grayscale texture
                 mImageBuffer.put((byte) (mImageData[i] >>> 24));
@@ -616,6 +655,73 @@ public class GlyphManager {
                 .glyphs.add(glyph);
 
         return glyph;
+    }
+
+    /**
+     * Replaces the antialiased coverage of one baked glyph with a signed distance field, stored
+     * in the alpha channel: 0.5 lies on the outline and one texel of distance is
+     * {@code 1 / (2 * SDF_SPREAD)} of the stored range, positive inside the glyph.
+     * <p>
+     * The outline is the 50% coverage contour, so the glyph keeps its exact position and
+     * weight. A pixel the rasterizer left partially covered straddles the outline and its
+     * coverage fraction already is the sub-texel distance; the rest are filled in from the
+     * nearest pixel of the other side. Distances farther than {@link #SDF_SPREAD} texels
+     * saturate, which is what the shaders want: there the glyph is opaque or transparent.
+     *
+     * @param pixels ARGB pixels of one glyph, rewritten in place
+     */
+    private static void generateSDF(@Nonnull int[] pixels, int width, int height) {
+        final int radius = SDF_SEARCH_RADIUS;
+        final int unreachable = (radius + 1) * (radius + 1);
+        final float spread = SDF_SPREAD;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                final int index = y * width + x;
+                final int coverage = pixels[index] >>> 24;
+                float d;
+                if (coverage > 0 && coverage < 255) {
+                    d = coverage * (1.0f / 255.0f) - 0.5f;
+                } else {
+                    final boolean inside = coverage >= 128;
+                    int nearest = unreachable;
+                    for (int dy = -radius; dy <= radius && nearest > 1; dy++) {
+                        final int ny = y + dy;
+                        if (ny < 0 || ny >= height) {
+                            continue;
+                        }
+                        final int row = ny * width;
+                        for (int dx = -radius; dx <= radius; dx++) {
+                            final int nx = x + dx;
+                            if (nx < 0 || nx >= width) {
+                                continue;
+                            }
+                            if (((pixels[row + nx] >>> 24) >= 128) == inside) {
+                                continue;
+                            }
+                            final int d2 = dx * dx + dy * dy;
+                            if (d2 < nearest) {
+                                nearest = d2;
+                            }
+                        }
+                    }
+                    // the outline runs half a texel between the centres of the two sides
+                    d = (float) Math.sqrt(nearest) - 0.5f;
+                    if (d > spread) {
+                        d = spread;
+                    }
+                    if (!inside) {
+                        d = -d;
+                    }
+                }
+                int a = (int) ((0.5f + d / (2.0f * spread)) * 255.0f + 0.5f);
+                if (a > 255) {
+                    a = 255;
+                } else if (a < 0) {
+                    a = 0;
+                }
+                pixels[index] = a << 24;
+            }
+        }
     }
 
     @Nullable

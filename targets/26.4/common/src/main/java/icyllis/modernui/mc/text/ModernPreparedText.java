@@ -270,7 +270,8 @@ public class ModernPreparedText implements Font.PreparedText {
                 // no need to check isBitmapFont
                 prevTexture = texture;
                 prevMode = mode;
-                pipeline = TextRenderType.getPipelineForGui(mode, isBitmapFont);
+                // colour emoji and bitmap fonts are plain textures, the font atlas is a field
+                pipeline = TextRenderType.getPipelineForGui(mode, isBitmapFont || isColorEmoji);
                 if (!textRuns.isEmpty()) {
                     textRuns.getLast().glyphEnd = i;
                 }

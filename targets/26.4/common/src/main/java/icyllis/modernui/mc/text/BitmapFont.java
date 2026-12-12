@@ -37,6 +37,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.providers.BitmapProvider;
 import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -233,6 +234,11 @@ public class BitmapFont implements Font, AutoCloseable {
                     mBitmap.getWidth(), mBitmap.getHeight());
         }
         mTexture = TextureResources.from2dImage(mName::toString, nativeImage); // transfer ownership
+        // MC 26.4 only hands a texture out by identifier when a provider was registered for
+        // it; without this the world render types sampled the missing texture.
+        Minecraft.getInstance().getTextureManager().registerProvider(
+                mTextureName, new ExternalTextureProvider(mTexture, (id, path) -> {
+                }));
         /*ImmediateContext context = Core.requireImmediateContext();
         ImageDesc desc = context.getCaps().getDefaultColorImageDesc(
                 Engine.ImageType.k2D,
