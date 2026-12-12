@@ -470,8 +470,18 @@ public abstract class TextRenderType {
 
     @Nonnull
     private static RenderType makeNormalType(Identifier texture) {
+        if (isFontAtlas(texture)) {
+            // the distance field must be sampled with bilinear filtering
+            return MuiModApi.get().createRenderType("modern_text_normal",
+                    RenderSetup.builder(stage -> PIPELINE_SDF_FILL_WORLD)
+                            .withTexture("Sampler0", texture,
+                                    () -> RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR))
+                            .useLightmap()
+                            .sortOnUpload()
+                            .createRenderSetup());
+        }
         return MuiModApi.get().createRenderType("modern_text_normal",
-                RenderSetup.builder(stage -> isFontAtlas(texture) ? PIPELINE_SDF_FILL_WORLD : PIPELINE_NORMAL)
+                RenderSetup.builder(stage -> PIPELINE_NORMAL)
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()

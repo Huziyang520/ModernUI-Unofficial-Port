@@ -30,8 +30,8 @@ layout(location = 0) out vec4 fragColor;
 // Keep in sync with GlyphManager#SDF_SPREAD: the A8 font atlas stores a signed distance field,
 // 0.5 on the outline, one texel of distance per 1/(2*SPREAD) of the stored range.
 const float SDF_SPREAD = 2.0;
-// half a texel of thinning, the bilinear reconstruction tends to fatten thin stems
-const float SDF_BIAS = 0.04;
+// no bias: with the glyph aligned to the texel grid the reconstruction is exact
+const float SDF_BIAS = 0.0;
 
 void main() {
     // must be BILINEAR sampling

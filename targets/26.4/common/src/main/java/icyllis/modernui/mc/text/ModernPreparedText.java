@@ -276,10 +276,13 @@ public class ModernPreparedText implements Font.PreparedText {
                     textRuns.getLast().glyphEnd = i;
                 }
                 textRuns.add(new TextRun(pipeline, textureView,
-                        // setup bilinear sampler for SDF text
-                        mode == TextRenderType.MODE_SDF_FILL
-                                ? RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR)
-                                : texture.sampler(),
+                        // The A8 font atlas holds a distance field, which only decodes correctly
+                        // under bilinear sampling; nearest sampling would turn the field back
+                        // into a hard staircase. Emoji and bitmap fonts are plain colour
+                        // textures and keep their own sampler.
+                        isColorEmoji || isBitmapFont
+                                ? texture.sampler()
+                                : RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR),
                         i, isColorEmoji,
                         preferredMode == TextRenderType.MODE_NORMAL));
             }
