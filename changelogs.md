@@ -6,7 +6,7 @@ Changes from
 * 3.14.9.3 → 3.14.9.4.X for Minecraft 26.4
 #### All Extensions 26.4
 * Fix 3D world text (signs, name tags, text displays) being drawn as solid blocks: 26.4 replaced texture registration with a provider API, so the font atlas identifiers resolved to the missing texture 修复 3D 世界文本（告示牌、命名牌、文本展示）整格变成实心色块的问题：26.4 用 provider 接口取代了贴图登记，字体图集按标识符解析成了缺失贴图
-* Fix blurry, doubled-looking text while editing a sign: the font atlas now stores a true signed distance field, and every render type that samples it decodes the field with bilinear filtering 修复编辑告示牌时文字发糊、像重影的问题：字体图集改为存储真正的有符号距离场，所有采样它的渲染类型都用双线性过滤解码距离场
+* Fix blurry, doubled-looking text while editing a sign: the font atlas now stores a true signed distance field, and glyphs are no longer snapped to the texel grid, so the bilinear tap always lands on a texel instead of halfway between two 修复编辑告示牌时文字发糊、像重影的问题：字体图集改为存储真正的有符号距离场，字形不再吸附到纹素网格，双线性采样始终落在纹素上而不是两个纹素之间
 
 ### Modern UI 3.14.9.3.X
 Changes from

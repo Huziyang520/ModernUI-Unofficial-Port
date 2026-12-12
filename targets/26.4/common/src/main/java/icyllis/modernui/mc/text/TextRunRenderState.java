@@ -122,7 +122,12 @@ public record TextRunRenderState(
                 w = glyph.width * invDensity;
                 h = glyph.height * invDensity;
             }
-            if (isDirectMask) {
+            // Snap to the texel grid only for pixel art (emoji, bitmap fonts). The A8 font
+            // atlas holds a distance field, which bilinear filtering reconstructs exactly at
+            // any sub-texel offset; snapping it would move the vertex without moving the
+            // texture coordinate, so the tap falls between two texels and the glyph comes out
+            // blurred and doubled next to its shadow.
+            if (isDirectMask && (bits & CharacterStyle.ANY_BITMAP_REPLACEMENT) != 0) {
                 // align to screen pixel center in 2D
                 rx = Math.round(rx * density) * invDensity;
                 ry = Math.round(ry * density) * invDensity;
