@@ -201,11 +201,13 @@ public abstract class MixinEditBox extends AbstractWidget {
             FormattedCharSequence subSequence = applyFormat(subText, displayPos);
             if (!(subSequence instanceof VanillaTextWrapper)) {
                 separate = true;
-                gr.text(font, subSequence, baseX, baseY, color, true);
+                // no drop shadow: the SDF outline is already sharp, a 1px copy underneath
+                // only fuses with the stems and reads as a doubled, blurry glyph
+                gr.text(font, subSequence, baseX, baseY, color, false);
                 hori += engine.getStringSplitter().measureText(subSequence);
             } else {
                 separate = false;
-                gr.text(font, new VanillaTextWrapper(viewText), baseX, baseY, color, true);
+                gr.text(font, new VanillaTextWrapper(viewText), baseX, baseY, color, false);
                 hori += engine.getStringSplitter().measureText(viewText);
             }
         } else {
@@ -242,7 +244,7 @@ public abstract class MixinEditBox extends AbstractWidget {
             FormattedCharSequence subSequence = applyFormat(subText, cursorPos);
             gr.pose().pushMatrix();
             gr.pose().translate(hori - baseX, 0);
-            gr.text(font, subSequence, baseX, baseY, color, true);
+            gr.text(font, subSequence, baseX, baseY, color, false);
             gr.pose().popMatrix();
         }
 
