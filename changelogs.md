@@ -3,9 +3,9 @@ Changelogs
 
 ### Modern UI 3.14.9.4-fix
 Changes from
-* 3.14.9.4.X → 3.14.9.4-fix for Minecraft 26.4
+* 3.14.9.4 → 3.14.9.4-fix for Minecraft 26.4
 #### NeoForge Extension 26.4
-* Fix the 26.4 client crashing at startup on newer NeoForge builds: the GUI overlay API was renamed to the HUD layer API (RenderGuiLayerEvent → RenderHudLayerEvent, VanillaGuiLayers → VanillaHudLayers), so the mod no longer throws NoClassDefFoundError during game initialisation; requires NeoForge 26.4.0.6-beta or newer 修复 26.4 客户端在较新的 NeoForge 构建上启动崩溃的问题：GUI overlay 接口已改名为 HUD layer 接口（RenderGuiLayerEvent → RenderHudLayerEvent、VanillaGuiLayers → VanillaHudLayers），模组不再在游戏初始化阶段抛出 NoClassDefFoundError；需要 NeoForge 26.4.0.6-beta 或更高版本
+* Fix the client crashing at startup on newer NeoForge 26.4 builds 修复客户端在较新的 NeoForge 26.4 构建上启动崩溃的问题
 
 ### Modern UI 3.14.9.4.X
 Changes from

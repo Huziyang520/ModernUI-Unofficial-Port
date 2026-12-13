@@ -338,7 +338,11 @@ curseforge {
     project {
         id = '1698418'
         changelogType = 'markdown'
-        changelog = ''
+        // Changelog comes from a file (or an inline property) so the same text can be
+        // reused by the GitHub release body without embedding it in the build script.
+        def changelogFile = project.findProperty('curse_changelog_file')
+        changelog = changelogFile ? file(changelogFile).getText('UTF-8')
+                : (project.findProperty('curse_changelog') ?: '')
         releaseType = project.findProperty('curse_release_type') ?: 'release'
         mainArtifact(tasks.named('shadowJar').get()) {
             displayName = "Modern UI${isLite ? ' Lite' : ''} ${targetModVersion} NeoForge ${targetMinecraft}"
