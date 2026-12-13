@@ -38,7 +38,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.*;
 
@@ -167,7 +167,7 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
     }
 
     @SubscribeEvent
-    void onRenderGameOverlayLayer(@Nonnull RenderGuiLayerEvent.Pre event) {
+    void onRenderGameOverlayLayer(@Nonnull RenderHudLayerEvent.Pre event) {
         /*switch (event.getType()) {
             case CROSSHAIRS:
                 event.setCanceled(mScreen != null);
@@ -181,7 +181,7 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
                     TestHUD.sInstance.drawBars(mFCanvas);
                 break;*//*
         }*/
-        if (event.getName().equals(VanillaGuiLayers.CROSSHAIR)) {
+        if (event.getName().equals(VanillaHudLayers.CROSSHAIR)) {
             if (mScreen != null) {
                 event.setCanceled(true);
             }

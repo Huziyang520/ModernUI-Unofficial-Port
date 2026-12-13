@@ -28,7 +28,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.neoforged.neoforge.network.IContainerFactory;
 import org.jspecify.annotations.NonNull;
 
 import javax.annotation.Nonnull;
@@ -40,8 +39,8 @@ import java.util.function.Consumer;
  * The factory interface is used to create menu screens with a main {@link Fragment}.
  * The factory is invoked when the server requires the client to open an application
  * screen to interact with a container menu. The menu instance is created on the
- * client with {@link IContainerFactory#create(int, Inventory, RegistryFriendlyByteBuf)},
- * which contains custom network data from server. For example:
+ * client with the loader's extended menu supplier, which contains custom network
+ * data from the server. For example:
  * <pre>{@code
  * @SubscribeEvent
  * static void setupClient(FMLClientSetupEvent event) {
@@ -51,10 +50,10 @@ import java.util.function.Consumer;
  * }
  * }</pre>
  * <p>
- * Use {@link net.neoforged.neoforge.common.extensions.IMenuTypeExtension#create(IContainerFactory)}
- * to create your registry entries when the register event is fired.
+ * Use the loader's menu type extension to create your registry entries when the
+ * register event is fired.
  *
- * @see ServerPlayer#openMenu(MenuProvider, Consumer)
+ * @see ServerPlayer
  */
 @FunctionalInterface
 public interface MenuScreenFactory<T extends @NonNull AbstractContainerMenu> extends

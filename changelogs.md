@@ -1,6 +1,12 @@
 Changelogs
 ===
 
+### Modern UI 3.14.9.4-fix
+Changes from
+* 3.14.9.4.X → 3.14.9.4-fix for Minecraft 26.4
+#### NeoForge Extension 26.4
+* Fix the 26.4 client crashing at startup on newer NeoForge builds: the GUI overlay API was renamed to the HUD layer API (RenderGuiLayerEvent → RenderHudLayerEvent, VanillaGuiLayers → VanillaHudLayers), so the mod no longer throws NoClassDefFoundError during game initialisation; requires NeoForge 26.4.0.6-beta or newer 修复 26.4 客户端在较新的 NeoForge 构建上启动崩溃的问题：GUI overlay 接口已改名为 HUD layer 接口（RenderGuiLayerEvent → RenderHudLayerEvent、VanillaGuiLayers → VanillaHudLayers），模组不再在游戏初始化阶段抛出 NoClassDefFoundError；需要 NeoForge 26.4.0.6-beta 或更高版本
+
 ### Modern UI 3.14.9.4.X
 Changes from
 * 3.14.9.3 → 3.14.9.4.X for Minecraft 26.4
@@ -29,8 +35,6 @@ Changes from
 * Fix glowing sign text: one continuous SDF outline replaces the eight offset copies, removing the blurred halo and the seams 修复发光告示牌文字：以单次连续 SDF 描边替代八份偏移副本，消除糊团与细缝
 * Full edition: fix the "Browse File" button in the font settings page (wrong reflection argument count) 完整版：修复字体设置页“浏览文件”按钮（反射实参个数错误）
 * Fix the adaptive tooltip border turning common items grey-white: only the hover name line is used now, so common items keep the configured border colour 修复动态提示框边框把普通物品染成灰白的问题：现在只取物品名所在行，普通物品保持配置的边框颜色
-#### Lite Edition 26.3
-* The lite settings screen now shows the same changelog as the full edition, kept in step with every release Lite 设置界面的更新日志改为与普通版同一份，并随每个版本同步更新
 
 ### Modern UI 3.14.9.2.262
 Changes from
@@ -40,19 +44,12 @@ Changes from
 * Fix glowing sign text: one continuous SDF outline replaces the eight offset copies, removing the blurred halo and the seams 修复发光告示牌文字：以单次连续 SDF 描边替代八份偏移副本，消除糊团与细缝
 * Full edition: fix the "Browse File" button in the font settings page and restore the native font file dialog on 26.2 完整版：修复字体设置页“浏览文件”按钮，并补回 26.2 的原生字体文件对话框
 * Fix the adaptive tooltip border turning common items grey-white: only the hover name line is used now, so common items keep the configured border colour 修复动态提示框边框把普通物品染成灰白的问题：现在只取物品名所在行，普通物品保持配置的边框颜色
-#### Lite Edition 26.2
-* The lite settings screen now shows the same changelog as the full edition, kept in step with every release Lite 设置界面的更新日志改为与普通版同一份，并随每个版本同步更新
 
 ### Modern UI 3.14.9
 Changes from
 * 3.14.8.3 → 3.14.9 for Minecraft 26.3
 #### All Extensions 26.3
 * Move the mui-i18n-compat licence out of `assets/modernui/font` so the resource pack no longer logs an invalid-path error on every reload 把 mui-i18n-compat 的许可证移出 `assets/modernui/font`，资源包不再在每次重载时报路径无效
-#### Lite Edition 26.3
-* This edition no longer ships the in-house settings screen: the configuration entry opens the config library (YetAnotherConfigLib) directly, and the settings classes are absent from the jar rather than hidden 本版本不再内置自研设置界面：配置入口直接打开配置库（YetAnotherConfigLib），相关设置类不再打进 jar，而不是被隐藏
-* Add the tooltip border style section (rounded shapes, border width, corner radius, shadow radius and opacity, adaptive colours, border cycle time) with the four colour presets and one colour picker per corner 新增提示框边框样式分区（圆角化、边框宽度、圆角半径、阴影半径与不透明度、动态颜色、边框颜色周期），含四套预设配色与每个角一个取色器
-* The first font family is chosen from a list of the installed families instead of being typed, and applying it reloads the typeface immediately 首选字体家族改为从已安装字体列表中选择，应用后立即重载字形
-* Options that the running loader does not register are skipped instead of hiding the whole screen 当前加载器未注册的配置项会被跳过，而不是让整个界面消失
 
 ### Modern UI 3.14.8.3
 Changes from
@@ -142,7 +139,7 @@ Changes from
 #### Fabric Extension 26.3
 * Fix a crash when exiting the game on the built-in Vulkan renderer 修复使用内置 Vulkan 渲染器时退出游戏崩溃
 * Show a hand cursor when hovering buttons in the settings screen 配置界面中鼠标悬停按钮时显示手形光标
-* Add the backup issue tracker, also as a clickable link in the Mod Menu "Links" section, and replace the mod list background image 新增备用反馈入口（并在 Mod Menu"链接"区提供可点击链接），更换模组列表背景图
+* Add the backup issue tracker as a clickable link in the mod list links section, and replace the mod list background image 新增备用反馈入口（在模组列表链接区提供可点击链接），更换模组列表背景图
 
 ### Modern UI 3.14.1
 Changes from

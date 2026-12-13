@@ -26,7 +26,7 @@ license="LGPL-3.0-or-later"
 [[dependencies.modernui]]
     modId="neoforge"
     type="required"
-    versionRange="[26.4.0.0-beta,)"
+    versionRange="[26.4.0.6-beta,)"
     ordering="NONE"
     side="BOTH"
 [[dependencies.modernui]]
