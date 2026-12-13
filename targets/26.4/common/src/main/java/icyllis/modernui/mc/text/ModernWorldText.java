@@ -77,7 +77,10 @@ public final class ModernWorldText {
                 renderer.drawText8xOutlineWorld(text, x, y, color, outlineColor,
                         pose, source, displayMode, lightCoords);
             } else {
-                renderer.drawTextWorld(text, x, y, color, dropShadow,
+                // 3D world text is drawn without a drop shadow: the SDF outline is already
+                // sharp, and a 1px copy underneath just fuses with the stems and reads as a
+                // doubled, blurry glyph on signs and name tags.
+                renderer.drawTextWorld(text, x, y, color, false,
                         pose, source, displayMode, backgroundColor, lightCoords);
             }
             logOnce();

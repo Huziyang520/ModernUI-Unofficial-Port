@@ -196,7 +196,7 @@ public class DashboardFragment extends Fragment {
                                 
                                 ----
                                 * Fix 3D world text (signs, name tags, text displays) being drawn as solid blocks: 26.4 replaced texture registration with a provider API, so the font atlas identifiers resolved to the missing texture 修复 3D 世界文本（告示牌、命名牌、文本展示）整格变成实心色块的问题：26.4 用 provider 接口取代了贴图登记，字体图集按标识符解析成了缺失贴图
-                                * Fix blurry, doubled-looking text while editing a sign: the font atlas now stores a true signed distance field, and every render type that samples it decodes the field with bilinear filtering 修复编辑告示牌时文字发糊、像重影的问题：字体图集改为存储真正的有符号距离场，所有采样它的渲染类型都用双线性过滤解码距离场""");
+                                * Fix the doubled, blurry look of 3D world text (signs, name tags, text displays): a drop shadow is no longer drawn under world text, matching the original Modern UI 修复 3D 世界文字（告示牌、命名牌、文本展示）重影发糊的问题：世界内文字不再绘制投影阴影，与原版 Modern UI 一致""");
                         var params = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
                         params.bottomMargin = content.dp(20);
                         inner.addView(tv, params);
