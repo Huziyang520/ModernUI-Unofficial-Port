@@ -196,7 +196,7 @@ public class DashboardFragment extends Fragment {
                                 
                                 ----
                                 * Fix the client crashing when MiniHUD's villager trade preview is enabled: the font atlas handle is now a vanilla TextureResources and is refreshed when the atlas grows, so MaLiLib's text plates no longer throw and leak the model-view matrix stack 修复开启 MiniHUD 村民交易预览时客户端崩溃的问题：字体图集句柄现在使用原版 TextureResources，并在图集扩容时刷新，MaLiLib 的文本牌不再抛异常并泄漏模型视图矩阵栈
-                                * Fix MiniHUD's villager trade text being blurry: MaLiLib's text plate renderer now uses the glyph's own distance-field text pipeline for glyphs from ModernUI's font atlas 修复 MiniHUD 村民交易文字发糊的问题：MaLiLib 的文本牌渲染器对来自 Modern UI 字体图集的字形改用字形自身的距离场文字管线""");
+                                * Fix MiniHUD's villager trade text being blurry: glyphs prepared for third-party Font#prepareText visitors now come from a plain coverage atlas baked at world-text density instead of the distance-field atlas 修复 MiniHUD 村民交易文字发糊的问题：提供给第三方 Font#prepareText 访问器的字形现在来自按世界文字密度烘焙的普通覆盖率图集，不再复用距离场图集""");
                         var params = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
                         params.bottomMargin = content.dp(20);
                         inner.addView(tv, params);

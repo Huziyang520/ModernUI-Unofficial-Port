@@ -566,11 +566,11 @@ public abstract class TextRenderType {
             VANILLA_STATES.forEach(RenderStateShard::setupRenderState);
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> VANILLA_STATES.forEach(RenderStateShard::clearRenderState));*/
+        var builder = RenderSetup.builder(stage -> isFontAtlas(texture)
+                ? PIPELINE_SDF_FILL_WORLD
+                : textBase(TextRenderPipelineVariant.WORLD));
         return MuiModApi.get().createRenderType("modern_text_vanilla",
-                RenderSetup.builder(stage -> isFontAtlas(texture)
-                                ? PIPELINE_SDF_FILL_WORLD
-                                : textBase(TextRenderPipelineVariant.WORLD))
-                        .withTexture("Sampler0", texture)
+                withAtlasTexture(builder, texture)
                         .useLightmap()
                         .sortOnUpload()
                         .createRenderSetup());
@@ -582,11 +582,11 @@ public abstract class TextRenderType {
             SEE_THROUGH_STATES.forEach(RenderStateShard::setupRenderState);
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> SEE_THROUGH_STATES.forEach(RenderStateShard::clearRenderState));*/
+        var builder = RenderSetup.builder(stage -> isFontAtlas(texture)
+                ? PIPELINE_SDF_FILL_SEE_THROUGH
+                : textBase(TextRenderPipelineVariant.WORLD_SEE_THROUGH));
         return MuiModApi.get().createRenderType("modern_text_see_through",
-                RenderSetup.builder(stage -> isFontAtlas(texture)
-                                ? PIPELINE_SDF_FILL_SEE_THROUGH
-                                : textBase(TextRenderPipelineVariant.WORLD_SEE_THROUGH))
-                        .withTexture("Sampler0", texture)
+                withAtlasTexture(builder, texture)
                         .useLightmap()
                         .sortOnUpload()
                         .createRenderSetup());
@@ -598,14 +598,23 @@ public abstract class TextRenderType {
             POLYGON_OFFSET_STATES.forEach(RenderStateShard::setupRenderState);
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> POLYGON_OFFSET_STATES.forEach(RenderStateShard::clearRenderState));*/
+        var builder = RenderSetup.builder(stage -> isFontAtlas(texture)
+                ? PIPELINE_SDF_FILL_POLYGON_OFFSET
+                : textBase(TextRenderPipelineVariant.WORLD_POLYGON_OFFSET));
         return MuiModApi.get().createRenderType("modern_text_polygon_offset",
-                RenderSetup.builder(stage -> isFontAtlas(texture)
-                                ? PIPELINE_SDF_FILL_POLYGON_OFFSET
-                                : textBase(TextRenderPipelineVariant.WORLD_POLYGON_OFFSET))
-                        .withTexture("Sampler0", texture)
+                withAtlasTexture(builder, texture)
                         .useLightmap()
                         .sortOnUpload()
                         .createRenderSetup());
+    }
+
+    private static RenderSetup.RenderSetupBuilder withAtlasTexture(
+            RenderSetup.RenderSetupBuilder builder, Identifier texture) {
+        if (GlyphManager.COMPAT_FONT_SHEET.equals(texture)) {
+            return builder.withTexture("Sampler0", texture,
+                    () -> RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR));
+        }
+        return builder.withTexture("Sampler0", texture);
     }
 
     /**

@@ -84,6 +84,7 @@ public class GlyphManager {
     public static final Marker MARKER = MarkerManager.getMarker("Glyph");
 
     public static final Identifier FONT_SHEET = ModernUIMod.location("textures/atlas/font.png");
+    public static final Identifier COMPAT_FONT_SHEET = ModernUIMod.location("textures/atlas/font_compat.png");
     public static final Identifier EMOJI_SHEET = ModernUIMod.location("textures/atlas/emoji.png");
     public static final Identifier BITMAP_SHEET = ModernUIMod.location("textures/atlas/bitmap.png");
 
@@ -143,6 +144,7 @@ public class GlyphManager {
     private static volatile GlyphManager sInstance;
 
     private ModernFontAtlas mFontAtlas;
+    private ModernFontAtlas mCompatFontAtlas;
     private ModernFontAtlas mEmojiAtlas;
     private ModernFontAtlas mBitmapAtlas;
     //private GLDevice mDevice;
@@ -254,6 +256,10 @@ public class GlyphManager {
             mFontAtlas.close();
             Minecraft.getInstance().getTextureManager().release(FONT_SHEET);
         }
+        if (mCompatFontAtlas != null) {
+            mCompatFontAtlas.close();
+            Minecraft.getInstance().getTextureManager().release(COMPAT_FONT_SHEET);
+        }
         if (mEmojiAtlas != null) {
             mEmojiAtlas.close();
             Minecraft.getInstance().getTextureManager().release(EMOJI_SHEET);
@@ -263,6 +269,7 @@ public class GlyphManager {
             Minecraft.getInstance().getTextureManager().release(BITMAP_SHEET);
         }
         mFontAtlas = null;
+        mCompatFontAtlas = null;
         mEmojiAtlas = null;
         mBitmapAtlas = null;
     }
@@ -422,8 +429,39 @@ public class GlyphManager {
         return null;
     }
 
-    // MC 26.4 only resolves texture identifiers through a provider; MaLiLib also casts the
-    // handle to TextureResources, so publish a snapshot and refresh it when the atlas grows.
+    /**
+     * Bakes a glyph into the plain coverage atlas used by the {@code Font#prepareText}
+     * compatibility layer. Third-party glyph visitors sample alpha directly, so they must not
+     * receive glyphs from the distance-field atlas.
+     */
+    @Nullable
+    @RenderThread
+    public ModernBakedGlyph lookupCompatGlyph(@Nonnull OutlineFont font, int fontSize, int glyphId) {
+        java.awt.Font awtFont = font.chooseFont(fontSize);
+        long key = computeGlyphKey(awtFont, glyphId);
+        if (mCompatFontAtlas == null) {
+            var atlas = new ModernFontAtlas(Engine.MASK_FORMAT_A8, GLYPH_BORDER, true);
+            atlas.setTextureViewListener(() -> registerAtlas(COMPAT_FONT_SHEET, atlas));
+            mCompatFontAtlas = atlas;
+        }
+        ModernBakedGlyph glyph = mCompatFontAtlas.getGlyph(key);
+        if (glyph != null && glyph.x == Integer.MIN_VALUE) {
+            return cacheGlyph(awtFont, glyphId, mCompatFontAtlas, glyph, key);
+        }
+        return glyph;
+    }
+
+    @Nullable
+    public TextureHandle getCompatFontTexture() {
+        ModernFontAtlas atlas = mCompatFontAtlas;
+        if (atlas != null) {
+            atlas.ensureTextureView();
+        }
+        return atlas;
+    }
+
+    // MC 26.4 only resolves texture identifiers through a provider; third-party glyph visitors
+    // also cast the handle to TextureResources, so publish a snapshot and refresh it on growth.
     private static void registerAtlas(@Nonnull Identifier location, @Nonnull MuiTexture atlas) {
         if (atlas.getTexture() == null || atlas.textureView() == null) {
             return;
@@ -492,6 +530,13 @@ public class GlyphManager {
             }
             didWork = true;
         }
+        if (mCompatFontAtlas != null && mCompatFontAtlas.compact()) {
+            var info = new AtlasInvalidationInfo(Engine.MASK_FORMAT_A8, false);
+            for (var callback : mAtlasInvalidationCallbacks) {
+                callback.accept(info);
+            }
+            didWork = true;
+        }
         if (mEmojiAtlas != null && mEmojiAtlas.compact()) {
             var info = new AtlasInvalidationInfo(Engine.MASK_FORMAT_ARGB, false);
             for (var callback : mAtlasInvalidationCallbacks) {
@@ -538,6 +583,14 @@ public class GlyphManager {
                 }
             }
         }
+        if ((atlas = mCompatFontAtlas) != null && atlas.mResizeRequested) {
+            if (atlas.resize()) {
+                var info = new AtlasInvalidationInfo(Engine.MASK_FORMAT_A8, true);
+                for (var callback : mAtlasInvalidationCallbacks) {
+                    callback.accept(info);
+                }
+            }
+        }
         if ((atlas = mEmojiAtlas) != null && atlas.mResizeRequested) {
             if (atlas.resize()) {
                 var info = new AtlasInvalidationInfo(Engine.MASK_FORMAT_ARGB, true);
@@ -558,6 +611,7 @@ public class GlyphManager {
 
     public void debug() {
         debug(mFontAtlas, "FontAtlas");
+        debug(mCompatFontAtlas, "CompatFontAtlas");
         debug(mEmojiAtlas, "EmojiAtlas");
         debug(mBitmapAtlas, "BitmapAtlas");
     }
@@ -572,6 +626,9 @@ public class GlyphManager {
     public void dumpInfo(PrintWriter pw) {
         if (mFontAtlas != null) {
             mFontAtlas.dumpInfo(pw, "FontAtlas");
+        }
+        if (mCompatFontAtlas != null) {
+            mCompatFontAtlas.dumpInfo(pw, "CompatFontAtlas");
         }
         if (mEmojiAtlas != null) {
             mEmojiAtlas.dumpInfo(pw, "EmojiAtlas");
@@ -622,8 +679,10 @@ public class GlyphManager {
 
         final int size = borderedWidth * borderedHeight;
         if (atlas.getMaskFormat() == Engine.MASK_FORMAT_A8) {
-            // the A8 font atlas is sampled as a distance field, see generateSDF
-            generateSDF(mImageData, borderedWidth, borderedHeight);
+            // the primary A8 atlas is sampled as a distance field, see generateSDF
+            if (atlas == mFontAtlas) {
+                generateSDF(mImageData, borderedWidth, borderedHeight);
+            }
             for (int i = 0; i < size; i++) {
                 // alpha channel for grayscale texture
                 mImageBuffer.put((byte) (mImageData[i] >>> 24));
@@ -647,10 +706,12 @@ public class GlyphManager {
             glyph.x = Integer.MIN_VALUE;
             return null;
         }
-        int standardWidth = computeStandardWidth(glyph, font.getSize());
-        mFontTable.get(font).mFastCharMap
-                .computeIfAbsent(standardWidth, __ -> new FastCharSet())
-                .glyphs.add(glyph);
+        if (atlas == mFontAtlas) {
+            int standardWidth = computeStandardWidth(glyph, font.getSize());
+            mFontTable.get(font).mFastCharMap
+                    .computeIfAbsent(standardWidth, __ -> new FastCharSet())
+                    .glyphs.add(glyph);
+        }
 
         return glyph;
     }
