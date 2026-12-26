@@ -115,6 +115,8 @@ public class ModernFontAtlas extends MuiTexture {
     //private final boolean mLinearSampling;
     private final boolean mUseMipmaps;
 
+    private Runnable mTextureViewListener;
+
     // overflow and wrap
     private int mLastCompactChunkIndex;
 
@@ -170,6 +172,10 @@ public class ModernFontAtlas extends MuiTexture {
                 linear ? FilterMode.LINEAR : FilterMode.NEAREST, FilterMode.NEAREST, mUseMipmaps
         );
         // sampler is from global cache, no need to close
+    }
+
+    public void setTextureViewListener(@Nullable Runnable listener) {
+        mTextureViewListener = listener;
     }
 
     /**
@@ -376,6 +382,9 @@ public class ModernFontAtlas extends MuiTexture {
                     }
                 }
             }
+        }
+        if (mTextureViewListener != null) {
+            mTextureViewListener.run();
         }
     }
 

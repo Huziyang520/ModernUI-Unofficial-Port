@@ -192,11 +192,10 @@ public class DashboardFragment extends Fragment {
                         tv.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
                         tv.setMovementMethod(LinkMovementMethod.getInstance());
                         markflow.setMarkdown(tv, I18n.get("gui.modernui.whatsNewIn_s",
-                                "Modern UI 3.14.9.4.264") + """
+                                "Modern UI 3.14.9.5") + """
                                 
                                 ----
-                                * Fix 3D world text (signs, name tags, text displays) being drawn as solid blocks: 26.4 replaced texture registration with a provider API, so the font atlas identifiers resolved to the missing texture 修复 3D 世界文本（告示牌、命名牌、文本展示）整格变成实心色块的问题：26.4 用 provider 接口取代了贴图登记，字体图集按标识符解析成了缺失贴图
-                                * Fix the doubled, blurry look of 3D world text (signs, name tags, text displays): a drop shadow is no longer drawn under world text, matching the original Modern UI 修复 3D 世界文字（告示牌、命名牌、文本展示）重影发糊的问题：世界内文字不再绘制投影阴影，与原版 Modern UI 一致""");
+                                * Fix the client crashing when MiniHUD's villager trade preview is enabled: the font atlas handle is now a vanilla TextureResources and is refreshed when the atlas grows, so MaLiLib's text plates no longer throw and leak the model-view matrix stack 修复开启 MiniHUD 村民交易预览时客户端崩溃的问题：字体图集句柄现在使用原版 TextureResources，并在图集扩容时刷新，MaLiLib 的文本牌不再抛异常并泄漏模型视图矩阵栈""");
                         var params = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
                         params.bottomMargin = content.dp(20);
                         inner.addView(tv, params);

@@ -1,6 +1,12 @@
 Changelogs
 ===
 
+### Modern UI 3.14.9.5
+Changes from
+* 3.14.9.4-fix → 3.14.9.5 for Minecraft 26.4
+#### All Extensions 26.4
+* Fix the client crashing when MiniHUD's villager trade preview is enabled: the font atlas handle is now a vanilla TextureResources and is refreshed when the atlas grows, so MaLiLib's text plates no longer throw and leak the model-view matrix stack 修复开启 MiniHUD 村民交易预览时客户端崩溃的问题：字体图集句柄现在使用原版 TextureResources，并在图集扩容时刷新，MaLiLib 的文本牌不再抛异常并泄漏模型视图矩阵栈
+
 ### Modern UI 3.14.9.4-fix
 Changes from
 * 3.14.9.4 → 3.14.9.4-fix for Minecraft 26.4

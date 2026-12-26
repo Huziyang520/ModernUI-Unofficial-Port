@@ -38,6 +38,7 @@ import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.renderer.texture.MipmapGenerator;
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.resources.Identifier;
@@ -354,8 +355,9 @@ public class GlyphManager {
             long key = computeGlyphKey(awtFont, glyphId);
             if (mFontAtlas == null) {
                 // we use mipmapping and SDF, so 2px width border around it
-                mFontAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_A8, GLYPH_BORDER, true);
-                registerAtlas(FONT_SHEET, mFontAtlas);
+                var atlas = new ModernFontAtlas(Engine.MASK_FORMAT_A8, GLYPH_BORDER, true);
+                atlas.setTextureViewListener(() -> registerAtlas(FONT_SHEET, atlas));
+                mFontAtlas = atlas;
             }
             ModernBakedGlyph glyph = mFontAtlas.getGlyph(key);
             if (glyph != null && glyph.x == Integer.MIN_VALUE) {
@@ -375,8 +377,9 @@ public class GlyphManager {
                 // linear sampling, but no mipmap: the half resolution level either dilutes the
                 // alpha of sparse emoji (star / tree / gear / trash outlines) until they are
                 // invisible, or is left stale after a resize (level 0 is the only copied one)
-                mEmojiAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_ARGB, 0, true, false);
-                registerAtlas(EMOJI_SHEET, mEmojiAtlas);
+                var atlas = new ModernFontAtlas(Engine.MASK_FORMAT_ARGB, 0, true, false);
+                atlas.setTextureViewListener(() -> registerAtlas(EMOJI_SHEET, atlas));
+                mEmojiAtlas = atlas;
             }
             ModernBakedGlyph glyph = mEmojiAtlas.getGlyph(key);
             if (glyph != null && glyph.x == Integer.MIN_VALUE) {
@@ -396,8 +399,9 @@ public class GlyphManager {
             if (bitmapFont.fitsInAtlas()) {
                 long key = computeBitmapGlyphKey(bitmapFont, glyphId);
                 if (mBitmapAtlas == null) {
-                    mBitmapAtlas = new ModernFontAtlas(Engine.MASK_FORMAT_ARGB, 0, false);
-                    registerAtlas(BITMAP_SHEET, mBitmapAtlas);
+                    var atlas = new ModernFontAtlas(Engine.MASK_FORMAT_ARGB, 0, false);
+                    atlas.setTextureViewListener(() -> registerAtlas(BITMAP_SHEET, atlas));
+                    mBitmapAtlas = atlas;
                 }
                 ModernBakedGlyph glyph = mBitmapAtlas.getGlyph(key);
                 if (glyph != null && glyph.x == Integer.MIN_VALUE) {
@@ -418,21 +422,15 @@ public class GlyphManager {
         return null;
     }
 
-    /**
-     * Makes an atlas reachable through its identifier.
-     * <p>
-     * MC 26.4 removed {@code TextureManager#register(Identifier, TextureHandle)}: a handle is
-     * only handed out by {@code getTexture} when a provider was registered for the identifier,
-     * otherwise the missing texture is returned. The 3D world render types bind their sampler
-     * by identifier, so an unregistered atlas turned every world glyph into a solid block of
-     * the text colour.
-     * <p>
-     * {@link ExternalTextureProvider} hands out the very handle given to it and never releases
-     * it, which is what this class wants: the atlas lives here and is re-created on reload.
-     */
-    private static void registerAtlas(@Nonnull Identifier location, @Nonnull TextureHandle atlas) {
+    // MC 26.4 only resolves texture identifiers through a provider; MaLiLib also casts the
+    // handle to TextureResources, so publish a snapshot and refresh it when the atlas grows.
+    private static void registerAtlas(@Nonnull Identifier location, @Nonnull MuiTexture atlas) {
+        if (atlas.getTexture() == null || atlas.textureView() == null) {
+            return;
+        }
+        var resources = new TextureResources(atlas.getTexture(), atlas.textureView(), atlas.sampler());
         Minecraft.getInstance().getTextureManager().registerProvider(
-                location, new ExternalTextureProvider(atlas, (id, path) -> {
+                location, new ExternalTextureProvider(resources, (id, path) -> {
                 }));
     }
 
