@@ -7,6 +7,7 @@ Changes from
 #### All Extensions 26.4
 * Fix the client crashing when MiniHUD's villager trade preview is enabled: the font atlas handle is now a vanilla TextureResources and is refreshed when the atlas grows, so MaLiLib's text plates no longer throw and leak the model-view matrix stack 修复开启 MiniHUD 村民交易预览时客户端崩溃的问题：字体图集句柄现在使用原版 TextureResources，并在图集扩容时刷新，MaLiLib 的文本牌不再抛异常并泄漏模型视图矩阵栈
 * Fix MiniHUD's villager trade text being blurry: glyphs prepared for third-party Font#prepareText visitors now come from a plain coverage atlas baked at world-text density instead of the distance-field atlas 修复 MiniHUD 村民交易文字发糊的问题：提供给第三方 Font#prepareText 访问器的字形现在来自按世界文字密度烘焙的普通覆盖率图集，不再复用距离场图集
+* Fix sign text disappearing when Iris shaders are enabled: fallback world text now uses the plain coverage atlas and vanilla text pipelines while ModernUI's native SDF rendering is preserved 修复开启 Iris 光影时告示牌文字消失的问题：回退路径的世界文字改用普通覆盖率图集和原版文字管线，同时保留 Modern UI 原生 SDF 渲染
 
 ### Modern UI 3.14.9.4-fix
 Changes from

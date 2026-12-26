@@ -21,7 +21,6 @@ package icyllis.modernui.mc.text;
 import icyllis.modernui.mc.ModernUIMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix4fc;
 
@@ -56,8 +55,7 @@ public final class ModernWorldText {
         if (glyphManager == null) {
             return false;
         }
-        TextureHandle texture = glyphManager.getFontTexture();
-        return texture != null && texture.textureView() != null;
+        return glyphManager.isFontAtlasReadyOrUnallocated();
     }
 
     /**
