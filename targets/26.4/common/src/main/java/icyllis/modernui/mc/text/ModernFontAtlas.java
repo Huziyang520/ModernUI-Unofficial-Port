@@ -24,6 +24,7 @@ import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.GpuFormat;
 import icyllis.arc3d.core.MathUtil;
@@ -103,6 +104,7 @@ public class ModernFontAtlas extends MuiTexture {
     private final int mMaskFormat;
     private final int mBorderWidth;
     private final int mMaxTextureSize;
+    private final int mInitialSize;
 
     // we prefer sComputeDeviceFontSize and sAllowSDFTextIn2D (i.e. direct mask)
     // then linear sampling on the font atlas is not necessary,
@@ -137,41 +139,59 @@ public class ModernFontAtlas extends MuiTexture {
     @RenderThread
     public ModernFontAtlas(int maskFormat, int borderWidth,
                            boolean linearSampling, boolean useMipmaps) {
+        this(
+                maskFormat,
+                borderWidth,
+                maskFormat == Engine.MASK_FORMAT_A8 ? CHUNK_SIZE * 4 : CHUNK_SIZE * 2,
+                maskFormat == Engine.MASK_FORMAT_A8 ? 8192 : 4096,
+                RenderSystem.getSamplerCache().getSampler(
+                        AddressMode.REPEAT,
+                        AddressMode.REPEAT,
+                        (linearSampling && (sLinearSamplingA8Atlas ||
+                                maskFormat == Engine.MASK_FORMAT_ARGB))
+                                ? FilterMode.LINEAR
+                                : FilterMode.NEAREST,
+                        FilterMode.NEAREST,
+                        useMipmaps
+                ),
+                useMipmaps
+        );
+    }
+
+    @RenderThread
+    private ModernFontAtlas(int maskFormat, int borderWidth,
+                            int initialSize, int maxTextureSizeCap,
+                            @Nonnull GpuSampler sampler, boolean useMipmaps) {
         mMaskFormat = maskFormat;
         mBorderWidth = borderWidth;
         // 64MB at most
-        mMaxTextureSize = Math.min(
-                RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSize(),
-                maskFormat == Engine.MASK_FORMAT_A8
-                        ? 8192
-                        : 4096
-        );
+        int deviceLimit = RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSize();
+        mMaxTextureSize = Math.min(deviceLimit, maxTextureSizeCap);
+        mInitialSize = Math.min(initialSize, mMaxTextureSize);
         assert mMaxTextureSize >= 1024;
+        assert mInitialSize >= CHUNK_SIZE && (mInitialSize % CHUNK_SIZE) == 0;
         assert mBorderWidth >= 0 && mBorderWidth <= 2;
 
-        // this is a fallback sampling method, generally used for direct mask, NEAREST is performant
-        // when used for SDF, a sampler object will override this setting
-        /*glTexParameteri(
-                GL_TEXTURE_2D,
-                GL_TEXTURE_MAG_FILTER,
-                GL_NEAREST
-        );
-        glTexParameteri(
-                GL_TEXTURE_2D,
-                GL_TEXTURE_MIN_FILTER,
-                mLinearSampling && (sLinearSamplingA8Atlas ||
-                        mMaskFormat == Engine.MASK_FORMAT_ARGB)   // color emoji requires linear sampling
-                        ? GL_LINEAR_MIPMAP_LINEAR
-                        : GL_NEAREST
-        );*/
-        boolean linear = linearSampling && (sLinearSamplingA8Atlas ||
-                mMaskFormat == Engine.MASK_FORMAT_ARGB);   // color emoji requires linear sampling
         mUseMipmaps = useMipmaps;
-        sampler = RenderSystem.getSamplerCache().getSampler(
-                AddressMode.REPEAT, AddressMode.REPEAT,
-                linear ? FilterMode.LINEAR : FilterMode.NEAREST, FilterMode.NEAREST, mUseMipmaps
-        );
+        this.sampler = sampler;
         // sampler is from global cache, no need to close
+    }
+
+    /**
+     * Creates a plain-coverage A8 atlas for vanilla compatibility callers (such as
+     * {@link StandardFontSet}). It starts at 1024x1024, caps at 4096x4096 (bounded by
+     * the device limit), uses bilinear min/mag filtering, and disables mipmaps.
+     */
+    @RenderThread
+    public static ModernFontAtlas createCompatFontAtlas(int borderWidth) {
+        return new ModernFontAtlas(
+                Engine.MASK_FORMAT_A8,
+                borderWidth,
+                CHUNK_SIZE * 2,
+                4096,
+                RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR),
+                false
+        );
     }
 
     public void setTextureViewListener(@Nullable Runnable listener) {
@@ -258,10 +278,7 @@ public class ModernFontAtlas extends MuiTexture {
     boolean resize() {
         mResizeRequested = false;
         if (texture == null) {
-            // initialize 4 or 16 chunks
-            mWidth = mHeight = mMaskFormat == Engine.MASK_FORMAT_A8
-                    ? CHUNK_SIZE * 4
-                    : CHUNK_SIZE * 2;
+            mWidth = mHeight = mInitialSize;
             texture = createTexture();
             for (int x = 0; x < mWidth; x += CHUNK_SIZE) {
                 for (int y = 0; y < mHeight; y += CHUNK_SIZE) {
@@ -407,13 +424,15 @@ public class ModernFontAtlas extends MuiTexture {
      */
     @RenderThread
     public boolean ensureTextureView() {
-        if (textureView != null) {
+        if (textureView != null && !textureView.isClosed()) {
             return true;
         }
-        if (texture != null) {
+        textureView = null;
+        if (texture != null && !texture.isClosed()) {
             createTextureView();
             return true;
         }
+        texture = null;
         mChunks.clear();
         mGlyphs.clear();
         mWidth = mHeight = 0;

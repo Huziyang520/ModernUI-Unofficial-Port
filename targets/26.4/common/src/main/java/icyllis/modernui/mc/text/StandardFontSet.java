@@ -70,14 +70,17 @@ import java.util.function.IntFunction;
  */
 public class StandardFontSet extends FontSet {
 
+    private static GlyphRenderTypes sCompatRenderTypes;
+
     @Unmodifiable
     private List<FontFamily> mFamilies = Collections.emptyList();
 
     private CodepointMap<BakedGlyph> mGlyphs;
 
-    private final IntFunction<BakedGlyph> mCacheGlyph = this::cacheGlyph;
-
     private float mResLevel = 2;
+    private int mCompatBakeFontSize = TextLayoutProcessor.computeFontSize(4);
+    private float mCompatUnitsPerPixel = (float) TextLayoutProcessor.computeFontSize(2)
+            / (2 * TextLayoutProcessor.computeFontSize(4));
     private final FontPaint mStandardPaint = new FontPaint();
 
     private final GlyphSource mGlyphSource = new GlyphSource() {
@@ -108,15 +111,34 @@ public class StandardFontSet extends FontSet {
         invalidateCache(newResLevel);
     }
 
+    @Nonnull
+    private static GlyphRenderTypes getCompatRenderTypes() {
+        GlyphRenderTypes types = sCompatRenderTypes;
+        if (types == null) {
+            types = GlyphRenderTypes.createForColorTexture(GlyphManager.COMPAT_FONT_SHEET);
+            sCompatRenderTypes = types;
+        }
+        return types;
+    }
+
+    void clearGlyphCache() {
+        if (mGlyphs != null) {
+            mGlyphs.clear();
+        }
+    }
+
     public void invalidateCache(int newResLevel) {
         if (mGlyphs != null) {
             mGlyphs.clear();
         }
-        int fontSize = TextLayoutProcessor.computeFontSize(newResLevel);
-        mStandardPaint.setFontSize(fontSize);
+        int layoutPx = TextLayoutProcessor.computeFontSize(newResLevel);
+        int bakePx = Math.max(layoutPx, TextLayoutProcessor.computeFontSize(4));
+        mStandardPaint.setFontSize(layoutPx);
         mStandardPaint.setAntiAlias(GlyphManager.sAntiAliasing);
         mStandardPaint.setLinearMetrics(GlyphManager.sFractionalMetrics);
         mResLevel = newResLevel;
+        mCompatBakeFontSize = bakePx;
+        mCompatUnitsPerPixel = (float) layoutPx / (newResLevel * bakePx);
     }
 
     @Nonnull
@@ -205,29 +227,28 @@ public class StandardFontSet extends FontSet {
                 var info = new StandardGlyphInfo((adv / mResLevel));
                 if (glyphs.size() == 1 &&
                         glyphs.getInt(0) != 0) { // 0 is the missing glyph for TTF
-                    // bake glyph ourselves
-                    var glyph = GlyphManager.getInstance().lookupGlyph(
+                    // bake plain-coverage glyph into the compatibility atlas
+                    var glyph = GlyphManager.getInstance().lookupCompatGlyph(
                             outlineFont,
-                            (int) mStandardPaint.getFontSize(),
+                            mCompatBakeFontSize,
                             glyphs.getInt(0)
                     );
                     if (glyph != null) {
-                        // convert to Minecraft, see SheetGlyphInfo
+                        var texture = GlyphManager.getInstance().getCompatFontTexture();
+                        if (texture == null || !GlyphManager.hasTextureView(texture)) {
+                            // atlas texture view is temporarily unavailable, retry next frame
+                            return new TransientEmptyGlyph(info);
+                        }
+                        // convert to Minecraft logical units, keeping baseline offset unchanged
                         float up = TextLayout.STANDARD_BASELINE_OFFSET +
-                                (float) glyph.y / mResLevel;
-                        float left = (float) glyph.x / mResLevel;
-                        float right = left + (float) glyph.width / mResLevel;
-                        float down = up + (float) glyph.height / mResLevel;
+                                glyph.y * mCompatUnitsPerPixel;
+                        float left = glyph.x * mCompatUnitsPerPixel;
+                        float right = left + glyph.width * mCompatUnitsPerPixel;
+                        float down = up + glyph.height * mCompatUnitsPerPixel;
                         return new BakedSheetGlyph(
                                 info,
-                                new GlyphRenderTypes(
-                                        TextRenderType.getOrCreate(GlyphManager.FONT_SHEET, net.minecraft.client.gui.Font.DisplayMode.NORMAL, true),
-                                        TextRenderType.getOrCreate(GlyphManager.FONT_SHEET, net.minecraft.client.gui.Font.DisplayMode.SEE_THROUGH, true),
-                                        TextRenderType.getOrCreate(GlyphManager.FONT_SHEET, net.minecraft.client.gui.Font.DisplayMode.POLYGON_OFFSET, true),
-                                        // the font atlas holds a distance field, see TextRenderType#isFontAtlas
-                                        TextRenderType.getPipelineForGui(TextRenderType.MODE_SDF_FILL, true)
-                                ),
-                                GlyphManager.getInstance().getFontTexture().textureView(),
+                                getCompatRenderTypes(),
+                                texture.textureView(),
                                 glyph.u1,
                                 glyph.u2,
                                 glyph.v1,
@@ -237,6 +258,10 @@ public class StandardFontSet extends FontSet {
                                 up,
                                 down
                         );
+                    }
+                    if (GlyphManager.getInstance().isCompatFontAtlasBusy()) {
+                        // atlas is resizing/full, keep advance this frame and retry next frame
+                        return new TransientEmptyGlyph(info);
                     }
                 }
                 if (adv > 0) {
@@ -327,7 +352,15 @@ public class StandardFontSet extends FontSet {
         if (mGlyphs == null) {
             mGlyphs = new CodepointMap<>(BakedGlyph[]::new, BakedGlyph[][]::new);
         }
-        return mGlyphs.computeIfAbsent(codePoint, mCacheGlyph);
+        BakedGlyph cached = mGlyphs.get(codePoint);
+        if (cached != null) {
+            return cached;
+        }
+        BakedGlyph glyph = cacheGlyph(codePoint);
+        if (!(glyph instanceof TransientEmptyGlyph)) {
+            mGlyphs.put(codePoint, glyph);
+        }
+        return glyph;
     }
 
     @Nonnull
@@ -381,6 +414,12 @@ public class StandardFontSet extends FontSet {
         public TextRenderable.Styled createGlyph(float x, float y, int color, int shadowColor,
                                                  @Nonnull Style style, float boldOffset, float shadowOffset) {
             return null;
+        }
+    }
+
+    private static final class TransientEmptyGlyph extends EmptyBakedGlyph {
+        TransientEmptyGlyph(@Nonnull GlyphInfo info) {
+            super(info);
         }
     }
 

@@ -566,10 +566,11 @@ public abstract class TextRenderType {
             VANILLA_STATES.forEach(RenderStateShard::setupRenderState);
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> VANILLA_STATES.forEach(RenderStateShard::clearRenderState));*/
+        if (isFontAtlas(texture)) {
+            return makeModernType("modern_text_vanilla", PIPELINE_SDF_FILL_WORLD, texture);
+        }
         return MuiModApi.get().createRenderType("modern_text_vanilla",
-                RenderSetup.builder(stage -> isFontAtlas(texture)
-                                ? PIPELINE_SDF_FILL_WORLD
-                                : textBase(TextRenderPipelineVariant.WORLD))
+                RenderSetup.builder(stage -> textBase(TextRenderPipelineVariant.WORLD))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
@@ -582,10 +583,11 @@ public abstract class TextRenderType {
             SEE_THROUGH_STATES.forEach(RenderStateShard::setupRenderState);
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> SEE_THROUGH_STATES.forEach(RenderStateShard::clearRenderState));*/
+        if (isFontAtlas(texture)) {
+            return makeModernType("modern_text_see_through", PIPELINE_SDF_FILL_SEE_THROUGH, texture);
+        }
         return MuiModApi.get().createRenderType("modern_text_see_through",
-                RenderSetup.builder(stage -> isFontAtlas(texture)
-                                ? PIPELINE_SDF_FILL_SEE_THROUGH
-                                : textBase(TextRenderPipelineVariant.WORLD_SEE_THROUGH))
+                RenderSetup.builder(stage -> textBase(TextRenderPipelineVariant.WORLD_SEE_THROUGH))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
@@ -598,10 +600,11 @@ public abstract class TextRenderType {
             POLYGON_OFFSET_STATES.forEach(RenderStateShard::setupRenderState);
             //RenderSystem.setShaderTexture(0, texture);
         }, () -> POLYGON_OFFSET_STATES.forEach(RenderStateShard::clearRenderState));*/
+        if (isFontAtlas(texture)) {
+            return makeModernType("modern_text_polygon_offset", PIPELINE_SDF_FILL_POLYGON_OFFSET, texture);
+        }
         return MuiModApi.get().createRenderType("modern_text_polygon_offset",
-                RenderSetup.builder(stage -> isFontAtlas(texture)
-                                ? PIPELINE_SDF_FILL_POLYGON_OFFSET
-                                : textBase(TextRenderPipelineVariant.WORLD_POLYGON_OFFSET))
+                RenderSetup.builder(stage -> textBase(TextRenderPipelineVariant.WORLD_POLYGON_OFFSET))
                         .withTexture("Sampler0", texture)
                         .useLightmap()
                         .sortOnUpload()
