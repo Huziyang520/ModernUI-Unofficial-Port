@@ -1,0 +1,61 @@
+/*
+ * ModernUI.
+ * Copyright (C) 2019-2026 BloCamLimb. All rights reserved.
+ *
+ * ModernUI is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * ModernUI is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with ModernUI. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package icyllis.modernui.test
+
+import icyllis.modernui.ModernUI
+import icyllis.modernui.fragment.Fragment
+import icyllis.modernui.graphics.text.FontFamily
+import icyllis.modernui.util.DataSet
+import icyllis.modernui.util.Log
+import icyllis.modernui.view.LayoutInflater
+import icyllis.modernui.view.View
+import icyllis.modernui.view.ViewGroup
+import icyllis.modernui.widget.ArrayAdapter
+import icyllis.modernui.widget.GridView
+
+fun main() {
+    System.setProperty("java.awt.headless", "true")
+    System.setProperty("org.slf4j.simpleLogger.defaultLogLevel", "debug")
+    System.setProperty("org.slf4j.simpleLogger.logFile", "System.out")
+    ModernUI().use { app -> app.run(TestGridView()) }
+}
+
+class TestGridView : Fragment() {
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: DataSet?
+    ): View {
+        val gridView = GridView(context)
+        gridView.numColumns = 3
+        val list = FontFamily.getSystemFontMap().keys.toMutableList()
+        list.sort()
+        gridView.adapter = ArrayAdapter(context, list)
+        gridView.setOnItemClickListener { parent, view, position, id ->
+            val gv = parent as GridView
+            Log.LOGGER.info("Item clicked {}, is checked {}", position, gv.isItemChecked(position))
+        }
+        gridView.setOnItemSelectedListener { parent, view, position, id ->
+            Log.LOGGER.info("Item selected {}", position)
+        }
+
+        return gridView
+    }
+}

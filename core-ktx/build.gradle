@@ -1,0 +1,90 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+
+apply plugin: 'org.jetbrains.kotlin.jvm'
+
+kotlin.jvmToolchain(25)
+
+dependencies {
+    api project(':modernui-core')
+    testImplementation "org.slf4j:slf4j-simple:${slf4j_version}"
+
+    testImplementation "org.lwjgl:lwjgl:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-glfw:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-jemalloc:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-openal:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-opengl:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-opengles:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-stb:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-tinyfd:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-vma:${lwjgl_version}"
+    testImplementation "org.lwjgl:lwjgl-vulkan:${lwjgl_version}"
+
+    testRuntimeOnly "org.lwjgl:lwjgl:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    testRuntimeOnly "org.lwjgl:lwjgl-glfw:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    testRuntimeOnly "org.lwjgl:lwjgl-jemalloc:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    testRuntimeOnly "org.lwjgl:lwjgl-openal:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    testRuntimeOnly "org.lwjgl:lwjgl-opengl:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    testRuntimeOnly "org.lwjgl:lwjgl-opengles:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    testRuntimeOnly "org.lwjgl:lwjgl-stb:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    testRuntimeOnly "org.lwjgl:lwjgl-tinyfd:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    testRuntimeOnly "org.lwjgl:lwjgl-vma:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    if (rootProject.ext.lwjglNatives == "natives-macos" || rootProject.ext.lwjglNatives == "natives-macos-arm64") {
+        testRuntimeOnly "org.lwjgl:lwjgl-vulkan:${lwjgl_version}:${rootProject.ext.lwjglNatives}"
+    }
+}
+
+// for IntelliJ IDEA, you must set up this in IDEA Settings, Kotlin Compiler
+tasks.withType(KotlinCompilationTask).configureEach {
+    compilerOptions{
+        jvmTarget.set(JvmTarget.JVM_25)
+        freeCompilerArgs.addAll(
+                '-Xno-call-assertions',
+                '-Xno-param-assertions',
+                '-Xno-receiver-assertions',
+        )
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom {
+                name = 'ModernUI Kotlin Extension'
+                description = 'Kotlin extensions and utilities for ModernUI.'
+                url = project.modernui_url
+                scm {
+                    connection = project.modernui_scm_connection
+                    developerConnection = project.modernui_scm_developerConnection
+                    url = project.modernui_scm_url
+                }
+                issueManagement {
+                    system = project.modernui_issueManagement_system
+                    url = project.modernui_issueManagement_url
+                }
+                licenses {
+                    license {
+                        name = 'LGPL-3.0-or-later'
+                        url = 'https://www.gnu.org/licenses/lgpl-3.0.en.html'
+                        distribution = 'repo'
+                    }
+                }
+                developers {
+                    developer {
+                        id = project.modernui_developer_id
+                        name = project.modernui_developer_name
+                        email = project.modernui_developer_email
+                        url = project.modernui_developer_url
+                    }
+                }
+            }
+        }
+    }
+}
+
+signing {
+    useGpgCmd()
+    sign(publishing.publications["mavenJava"])
+}
