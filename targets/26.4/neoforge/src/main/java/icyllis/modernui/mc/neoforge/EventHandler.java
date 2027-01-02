@@ -21,7 +21,7 @@ package icyllis.modernui.mc.neoforge;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import icyllis.modernui.ModernUI;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.StillAlive;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -95,13 +95,13 @@ final class EventHandler {
 
         @SubscribeEvent
         static void onRenderFramePre(@Nonnull RenderFrameEvent.Pre event) {
-            Core.flushMainCalls();
+            CoreCompat.flushMainCalls();
             StillAlive.tick();
         }
 
         @SubscribeEvent
         static void onRenderFramePost(@Nonnull RenderFrameEvent.Post event) {
-            Core.flushMainCalls();
+            CoreCompat.flushMainCalls();
             StillAlive.tick();
         }
     }

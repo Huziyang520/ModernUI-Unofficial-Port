@@ -23,7 +23,7 @@ import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
 import icyllis.modernui.ModernUI;
 import icyllis.modernui.R;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.system.Handler;
 import icyllis.modernui.graphics.Color;
 import icyllis.modernui.graphics.Paint;
@@ -351,7 +351,7 @@ public final class Config {
             }
 
             //TestHUD.sBars = hudBars.get();
-            Handler handler = Core.getUiHandlerAsync();
+            Handler handler = CoreCompat.getUiHandlerAsync();
             if (handler != null) {
                 handler.post(() -> {
                     applyTheme(false);

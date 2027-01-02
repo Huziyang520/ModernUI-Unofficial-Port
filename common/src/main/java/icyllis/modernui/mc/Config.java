@@ -23,7 +23,7 @@ import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
 import icyllis.modernui.ModernUI;
 import icyllis.modernui.R;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.system.Handler;
 import icyllis.modernui.graphics.Color;
 import icyllis.modernui.graphics.Paint;
@@ -39,6 +39,8 @@ import icyllis.modernui.mc.text.TextLayoutProcessor;
 import icyllis.modernui.mc.text.TextRenderType;
 import icyllis.modernui.resources.ResourceId;
 import icyllis.modernui.resources.Resources;
+import icyllis.modernui.resources.ThemeKey;
+import icyllis.modernui.resources.TypedValue;
 import icyllis.modernui.util.DisplayMetrics;
 import icyllis.modernui.view.View;
 import icyllis.modernui.view.ViewConfiguration;
@@ -340,7 +342,7 @@ public final class Config {
             }
 
             //TestHUD.sBars = hudBars.get();
-            Handler handler = Core.getUiHandlerAsync();
+            Handler handler = CoreCompat.getUiHandlerAsync();
             if (handler != null) {
                 handler.post(() -> {
                     applyTheme(false);
@@ -349,10 +351,8 @@ public final class Config {
                     var ctx = ModernUI.getInstance();
                     if (ctx != null) {
                         Resources res = ctx.getResources();
-                        DisplayMetrics metrics = new DisplayMetrics();
-                        metrics.setTo(res.getDisplayMetrics());
+                        DisplayMetrics metrics = res.getDisplayMetrics();
                         metrics.scaledDensity = ModernUIClient.sFontScale * metrics.density;
-                        res.updateConfiguration(res.getConfiguration(), metrics);
                     }
                     boolean resetConfigCache = false;
                     if (ViewConfiguration.sScrollBarSize != mScrollbarSize.get()) {
@@ -411,26 +411,38 @@ public final class Config {
         }
 
         public void applyTheme(boolean force) {
-            var ctx = ModernUI.getInstance();
-            if (ctx != null) {
-                List<? extends String> newTheme = mTheme.get();
-                if (newTheme != null && !newTheme.isEmpty() &&
-                        (force || !Objects.equals(newTheme, mLastTheme))) {
-                    mLastTheme = List.copyOf(newTheme);
-                    ctx.setTheme(
-                            ResourceId.parse(newTheme.get(0))
-                    );
-                    if (ctx.getTheme().getTheme().length == 0) {
-                        LOGGER.warn(MARKER, "Cannot found theme {}, restoring to default", newTheme.get(0));
-                        ctx.setTheme(R.style.Theme_Material3_Dark);
+            var ctx = ModernUIClient.getInstance();
+            List<? extends String> newTheme = mTheme.get();
+            if (newTheme != null && !newTheme.isEmpty() &&
+                    (force || !Objects.equals(newTheme, mLastTheme))) {
+                mLastTheme = List.copyOf(newTheme);
+                Resources res = ctx.getResources();
+                TypedValue value = new TypedValue();
+                ThemeKey.Builder builder = new ThemeKey.Builder();
+                boolean hasFirst = false;
+                for (String name : newTheme) {
+                    ResourceId id;
+                    try {
+                        id = ResourceId.parse(name);
+                    } catch (RuntimeException e) {
+                        LOGGER.warn(MARKER, "Cannot found theme/overlay {}", name);
+                        continue;
                     }
-                    for (int i = 1; i < newTheme.size(); i++) {
-                        boolean ok = ctx.getTheme()
-                                .applyStyle(ResourceId.parse(newTheme.get(i)), true);
-                        if (!ok) {
-                            LOGGER.warn(MARKER, "Cannot found theme/overlay {}", newTheme.get(i));
+                    if (!hasFirst) {
+                        hasFirst = true;
+                        if (!res.getValue(id, value)) {
+                            LOGGER.warn(MARKER, "Cannot found theme {}, restoring to default", name);
+                            builder.append(R.style.Theme_Material3_Dark, true);
+                            continue;
                         }
+                    } else if (!res.getValue(id, value)) {
+                        LOGGER.warn(MARKER, "Cannot found theme/overlay {}", name);
+                        continue;
                     }
+                    builder.append(id, true);
+                }
+                if (hasFirst) {
+                    ctx.setThemeKey(builder.build());
                 }
             }
         }

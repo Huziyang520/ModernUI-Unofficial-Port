@@ -24,13 +24,13 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import icyllis.modernui.ModernUI;
 import icyllis.modernui.annotation.MainThread;
 import icyllis.modernui.annotation.RenderThread;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.graphics.MathUtil;
 import icyllis.modernui.graphics.text.CharSequenceIterator;
 import icyllis.modernui.graphics.text.GraphemeBreak;
 import icyllis.modernui.mc.mixin.MixinChatFormatting;
-import icyllis.modernui.resources.ResourcesLoader;
+import icyllis.modernui.resources.AssetPack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -163,7 +163,7 @@ public abstract class MuiModApi {
          * to de-register the {@code oldLoader} without providing a replacement.
          */
         @Nullable
-        ResourcesLoader onUpdateLoader(@Nullable ResourcesLoader oldLoader,
+        AssetPack onUpdateLoader(@Nullable AssetPack oldLoader,
                                        @Nonnull ResourceManager resourceManager);
     }
 
@@ -378,7 +378,7 @@ public abstract class MuiModApi {
      * @param r the Runnable that will be executed
      */
     public static void postToUiThread(@Nonnull Runnable r) {
-        Core.getUiHandlerAsync().post(r);
+        CoreCompat.getUiHandlerAsync().post(r);
     }
 
     public static int calcGuiScales() {

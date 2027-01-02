@@ -24,7 +24,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import icyllis.modernui.core.Clipboard;
 import icyllis.modernui.core.Context;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.graphics.text.LayoutCache;
 import icyllis.modernui.mc.Config;
@@ -202,26 +202,26 @@ public class AdvancedOptionsFragment extends Fragment {
             {
                 var button = createDebugButton(context, "Take UI screenshot (Y)");
                 button.setOnClickListener((__) ->
-                        Core.executeOnMainThread(() -> UIManager.getInstance().takeScreenshot()));
+                        CoreCompat.executeOnMainThread(() -> UIManager.getInstance().takeScreenshot()));
                 category.addView(button);
             }
             {
                 var button = createDebugButton(context, "Dump UI manager (P)");
                 button.setOnClickListener((__) ->
-                        Core.executeOnMainThread(() -> UIManager.getInstance().dump()));
+                        CoreCompat.executeOnMainThread(() -> UIManager.getInstance().dump()));
                 category.addView(button);
             }
             if (ModernUIMod.isTextEngineEnabled()) {
                 {
                     var button = createDebugButton(context, "Dump font atlases (G)");
                     button.setOnClickListener((__) ->
-                            Core.executeOnMainThread(() -> GlyphManager.getInstance().debug()));
+                            CoreCompat.executeOnMainThread(() -> GlyphManager.getInstance().debug()));
                     category.addView(button);
                 }
                 {
                     var button = createDebugButton(context, "Dump bitmap fonts (V)");
                     button.setOnClickListener((__) ->
-                            Core.executeOnMainThread(() -> {
+                            CoreCompat.executeOnMainThread(() -> {
                                 //TextLayoutEngine.getInstance().dumpEmojiAtlas();
                                 TextLayoutEngine.getInstance().dumpBitmapFonts();
                             }));
@@ -230,7 +230,7 @@ public class AdvancedOptionsFragment extends Fragment {
                 {
                     var button = createDebugButton(context, "Dump text layout cache");
                     button.setOnClickListener((__) -> {
-                        Core.executeOnMainThread(() -> {
+                        CoreCompat.executeOnMainThread(() -> {
                             TextLayoutEngine.getInstance().dumpLayoutCache();
                         });
                     });
@@ -239,13 +239,13 @@ public class AdvancedOptionsFragment extends Fragment {
                 /*{
                     var button = createDebugButton(context, "Reload glyph manager");
                     button.setOnClickListener((__) ->
-                            Core.executeOnMainThread(() -> GlyphManager.getInstance().reload()));
+                            CoreCompat.executeOnMainThread(() -> GlyphManager.getInstance().reload()));
                     category.addView(button);
                 }*/
                 {
                     var button = createDebugButton(context, "Reload text layout (MC)");
                     button.setOnClickListener((__) ->
-                            Core.executeOnMainThread(() -> TextLayoutEngine.getInstance().reload()));
+                            CoreCompat.executeOnMainThread(() -> TextLayoutEngine.getInstance().reload()));
                     category.addView(button);
                 }
                 {
@@ -258,7 +258,7 @@ public class AdvancedOptionsFragment extends Fragment {
             {
                 var button = createDebugButton(context, "Reset layout cache");
                 button.setOnClickListener((__) ->
-                        Core.executeOnMainThread(LayoutCache::clear));
+                        CoreCompat.executeOnMainThread(LayoutCache::clear));
                 category.addView(button);
             }
             {
@@ -269,14 +269,14 @@ public class AdvancedOptionsFragment extends Fragment {
             {
                 var button = createDebugButton(context, "Purge GPU resources on immediate context");
                 button.setOnClickListener((__) ->
-                        Core.executeOnMainThread(() ->
-                                Core.requireImmediateContext().freeGpuResources()));
+                        CoreCompat.executeOnMainThread(() ->
+                                CoreCompat.requireImmediateContext().freeGpuResources()));
                 category.addView(button);
             }
             {
                 var button = createDebugButton(context, "Purge GPU resources on UI recording context");
                 button.setOnClickListener((__) ->
-                        Core.requireUiRecordingContext().freeGpuResources());
+                        CoreCompat.requireUiRecordingContext().freeGpuResources());
                 category.addView(button);
             }
             {
@@ -297,7 +297,7 @@ public class AdvancedOptionsFragment extends Fragment {
                     if (!sb.isEmpty()) {
                         sb.deleteCharAt(sb.length() - 1);
                     }
-                    Core.executeOnMainThread(() -> Clipboard.setText(sb));
+                    CoreCompat.executeOnMainThread(() -> Clipboard.setText(sb));
                     Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show();
                 });
                 category.addView(button);
@@ -336,7 +336,7 @@ public class AdvancedOptionsFragment extends Fragment {
                             Rendering pipeline: Arc3D Granite (%s)
                             Shader compiler: Arc3D Shader Compiler
                             Arc3D version: %s""",
-                    switch (Core.requireUiRecordingContext().getBackend()) {
+                    switch (CoreCompat.requireUiRecordingContext().getBackend()) {
                         case Engine.BackendApi.kOpenGL -> "OpenGL";
                         case Engine.BackendApi.kVulkan -> "Vulkan";
                         default -> "Unknown";
@@ -397,7 +397,7 @@ public class AdvancedOptionsFragment extends Fragment {
             if (monoFont != null) {
                 tv.setTypeface(monoFont);
             }
-            var caps = Core.requireUiRecordingContext().getCaps();
+            var caps = CoreCompat.requireUiRecordingContext().getCaps();
             StringBuilder sb = new StringBuilder(caps.getClass().getSimpleName() + ":\n");
             caps.dump(sb, /*includeFormatTable*/false);
             tv.setText(sb);
@@ -411,7 +411,7 @@ public class AdvancedOptionsFragment extends Fragment {
 
     void refreshPage() {
         if (mUIManagerDump != null) {
-            Core.executeOnMainThread(() -> {
+            CoreCompat.executeOnMainThread(() -> {
                 StringBuilder builder = new StringBuilder();
                 try (var w = new PrintWriter(new StringBuilderWriter(builder))) {
                     UIManager.getInstance().dump(w, false);
@@ -421,8 +421,8 @@ public class AdvancedOptionsFragment extends Fragment {
             });
         }
         if (mMainGPUResourceDump != null) {
-            Core.executeOnMainThread(() -> {
-                var content = Core.requireImmediateContext();
+            CoreCompat.executeOnMainThread(() -> {
+                var content = CoreCompat.requireImmediateContext();
                 var s = "GPU Resource Cache (Immediate Context):\n" +
                         String.format("Current budgeted resource bytes: %s (%s bytes)",
                                 TextUtils.binaryCompact(content.getCurrentBudgetedBytes()),
@@ -439,7 +439,7 @@ public class AdvancedOptionsFragment extends Fragment {
             });
         }
         if (mUIGPUResourceDump != null) {
-            var content = Core.requireUiRecordingContext();
+            var content = CoreCompat.requireUiRecordingContext();
             var s = "GPU Resource Cache (UI Recording Context):\n" +
                     String.format("Current budgeted resource bytes: %s (%s bytes)",
                             TextUtils.binaryCompact(content.getCurrentBudgetedBytes()),
@@ -456,15 +456,15 @@ public class AdvancedOptionsFragment extends Fragment {
         }
         if (mPSOStatsDump != null) {
             mPSOStatsDump.setText(
-                    Core.requireUiRecordingContext()
+                    CoreCompat.requireUiRecordingContext()
                             .getDeviceBoundCache()
                             .getStats()
                             .toString()
             );
         }
         /*if (mGPUStatsDump != null) {
-            Core.executeOnRenderThread(() -> {
-                var s = Core.requireDirectContext().getDevice().getStats().toString();
+            CoreCompat.executeOnRenderThread(() -> {
+                var s = CoreCompat.requireDirectContext().getDevice().getStats().toString();
                 mGPUStatsDump.post(() -> mGPUStatsDump.setText(s));
             });
         }*/

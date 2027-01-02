@@ -21,7 +21,7 @@ package icyllis.modernui.mc.neoforge;
 import com.mojang.blaze3d.platform.InputConstants;
 import icyllis.modernui.annotation.MainThread;
 import icyllis.modernui.annotation.RenderThread;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.lifecycle.LifecycleOwner;
 import icyllis.modernui.mc.*;
@@ -86,7 +86,7 @@ public final class UIManagerForge extends UIManager implements LifecycleOwner {
 
     @RenderThread
     public static void initialize() {
-        Core.checkRenderThread();
+        CoreCompat.checkRenderThread();
         assert sInstance == null;
         sInstance = new UIManagerForge();
         LOGGER.info(MARKER, "UI manager initialized");

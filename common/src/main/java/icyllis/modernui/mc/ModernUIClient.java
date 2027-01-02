@@ -20,8 +20,15 @@ package icyllis.modernui.mc;
 
 import icyllis.arc3d.engine.DriverBugWorkarounds;
 import icyllis.modernui.ModernUI;
+import icyllis.modernui.R;
 import icyllis.modernui.graphics.text.FontFamily;
+import icyllis.modernui.material.MaterialTheme;
+import icyllis.modernui.resources.AssetManager;
+import icyllis.modernui.resources.ResourceId;
+import icyllis.modernui.resources.Resources;
+import icyllis.modernui.resources.ThemeKey;
 import icyllis.modernui.text.Typeface;
+import icyllis.modernui.util.DisplayMetrics;
 import icyllis.modernui.view.WindowManager;
 import net.minecraft.client.Minecraft;
 import org.apache.commons.lang3.StringUtils;
@@ -95,9 +102,52 @@ public abstract class ModernUIClient extends ModernUI {
     protected volatile Typeface mTypeface;
     protected volatile FontFamily mFirstFontFamily;
 
+    private volatile Resources mResources;
+    private volatile Resources.Theme mTheme;
+    private volatile ThemeKey mThemeKey;
+
     protected ModernUIClient() {
         super();
         sInstance = this;
+        DisplayMetrics metrics = new DisplayMetrics();
+        metrics.setToDefaults();
+        mResources = new Resources(new AssetManager.Builder()
+                .addAssetPack(MaterialTheme.getAssetPack())
+                .build(), metrics);
+        mThemeKey = new ThemeKey.Builder()
+                .append(R.style.Theme_Material3_Dark, true)
+                .build();
+        mTheme = mResources.newTheme(mThemeKey);
+    }
+
+    @Nonnull
+    @Override
+    public Resources getResources() {
+        return mResources;
+    }
+
+    @Nonnull
+    @Override
+    public Resources.Theme getTheme() {
+        return mTheme;
+    }
+
+    @Deprecated
+    @Override
+    public void setTheme(@Nullable ResourceId resId) {
+        if (resId != null) {
+            setThemeKey(new ThemeKey.Builder().append(resId, true).build());
+        }
+    }
+
+    public void setThemeKey(@Nonnull ThemeKey key) {
+        mThemeKey = key;
+        mTheme = mResources.newTheme(key);
+    }
+
+    public void setResources(@Nonnull Resources resources) {
+        mResources = resources;
+        mTheme = resources.newTheme(mThemeKey);
     }
 
     @Nonnull

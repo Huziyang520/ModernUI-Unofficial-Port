@@ -90,7 +90,16 @@ public abstract class MixinWindow {
         }
         var ctx = ModernUI.getInstance();
         if (ctx != null) {
-            ctx.getResources().updateConfiguration(ctx.getResources().getConfiguration(), metrics);
+            var res = ctx.getResources();
+            var dm = res.getDisplayMetrics();
+            dm.widthPixels = metrics.widthPixels;
+            dm.heightPixels = metrics.heightPixels;
+            dm.density = metrics.density;
+            dm.densityDpi = metrics.densityDpi;
+            dm.scaledDensity = metrics.scaledDensity;
+            dm.xdpi = metrics.xdpi;
+            dm.ydpi = metrics.ydpi;
+            res.updateDisplaySize(metrics.widthPixels, metrics.heightPixels);
         }
 
         MuiModApi.dispatchOnWindowResize(getWidth(), getHeight(), newScale, oldScale);

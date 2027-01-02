@@ -21,7 +21,7 @@ package icyllis.modernui.mc.mixin;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import icyllis.arc3d.engine.ContextOptions;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.mc.ModernUIClient;
 import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.VanillaVulkanIntegration;
@@ -54,7 +54,7 @@ public class MixinRenderSystem {
 
     @Inject(method = "initRenderer", at = @At("TAIL"), remap = false)
     private static void onInitRenderer(GpuDevice device, CallbackInfo ci) {
-        Core.initialize();
+        CoreCompat.initialize();
         ContextOptions options = new ContextOptions();
         options.mDepthClipNegativeOneToOne = false;
         String value = ModernUIClient.getBootstrapProperty(ModernUIClient.BOOTSTRAP_USE_STAGING_BUFFERS_IN_OPENGL);
@@ -71,14 +71,14 @@ public class MixinRenderSystem {
                 backendName, ModernUIMod.isVulkanModLoaded());
         switch (backendName) {
             case "OpenGL" -> {
-                if (!Core.initOpenGL(options)) {
+                if (!CoreCompat.initOpenGL(options)) {
                     throw new IllegalStateException("Failed to create OpenGL device");
                 }
             }
             case "Vulkan" -> {
                 if (ModernUIMod.isVulkanModLoaded()) {
                     var context = VulkanModIntegration.wrapContext();
-                    if (!Core.initVulkan(context, options)) {
+                    if (!CoreCompat.initVulkan(context, options)) {
                         throw new IllegalStateException("Failed to create Vulkan device");
                     }
                 } else {
@@ -86,7 +86,7 @@ public class MixinRenderSystem {
                     // Vulkan"). Upstream only knows VulkanMod's Vulkan backend, so the game must
                     // not be killed here: share the game's own VkDevice instead.
                     var context = VanillaVulkanIntegration.wrapContext();
-                    if (!Core.initVulkan(context, options)) {
+                    if (!CoreCompat.initVulkan(context, options)) {
                         throw new IllegalStateException("Failed to create Vulkan device");
                     }
                 }

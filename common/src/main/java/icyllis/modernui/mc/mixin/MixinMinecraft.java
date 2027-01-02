@@ -125,7 +125,7 @@ public abstract class MixinMinecraft {
     // MC 26.3: GpuSurface moved from com.mojang.blaze3d.systems to
     // com.mojang.renderpearl.api.device, so the @At descriptor must be updated;
     // otherwise this injector silently never fires and RENDER_STAGE_PRESENT is
-    // never dispatched (Fabric would then never call Core.flushMainCalls()).
+    // never dispatched (Fabric would then never call CoreCompat.flushMainCalls()).
     @Inject(method = "renderFrame", at = @At(value = "INVOKE",
             target = "Lcom/mojang/renderpearl/api/device/GpuSurface;present()V"))
     private void onStartRenderFramePresent(boolean advanceGameTime, CallbackInfo ci) {

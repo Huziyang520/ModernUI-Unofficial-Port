@@ -22,7 +22,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import icyllis.modernui.ModernUI;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.system.Handler;
 import icyllis.modernui.graphics.Image;
 import icyllis.modernui.mc.*;
@@ -174,7 +174,7 @@ final class Registration {
             Image.setLegacyFactory(ImageStore.getInstance());
             event.addListener(ModernUIMod.location("resources"), ResourcesStore.getInstance());
             event.addListener(ModernUIMod.location("client"), (ResourceManagerReloadListener) manager -> {
-                Handler handler = Core.getUiHandlerAsync();
+                Handler handler = CoreCompat.getUiHandlerAsync();
                 // FML may throw ex, so it can be null
                 if (handler != null) {
                     // Call in lambda, not in creating the lambda

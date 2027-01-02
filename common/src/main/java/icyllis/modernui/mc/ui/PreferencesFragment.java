@@ -27,7 +27,7 @@ import icyllis.modernui.animation.ValueAnimator;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import icyllis.modernui.core.Context;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.graphics.Color;
 import icyllis.modernui.graphics.MathUtil;
@@ -1029,7 +1029,7 @@ public class PreferencesFragment extends Fragment {
             spinner.setSelection(curValue == 0 ? 0 : curValue - 1);
             spinner.setOnItemSelectedListener((parent, view, position, id) -> {
                 int newValue = position == 0 ? 0 : position + 1;
-                Core.executeOnMainThread(() -> {
+                CoreCompat.executeOnMainThread(() -> {
                     Minecraft minecraft = Minecraft.getInstance();
                     minecraft.options.guiScale().set(newValue);
                     // ensure it's applied
@@ -1918,7 +1918,7 @@ public class PreferencesFragment extends Fragment {
                         I18n.get("gui.modernui.font_reloaded"),
                         Toast.LENGTH_SHORT).show();
             }
-        }, Core.getUiThreadExecutor());
+        }, CoreCompat.getUiThreadExecutor());
     }
 
     private static void refreshViewTypeface(@NonNull ViewGroup vg,

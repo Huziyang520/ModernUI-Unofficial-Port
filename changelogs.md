@@ -5,7 +5,14 @@ Changelogs
 Changes from
 * 3.14.9.5 → 3.14.9.6 for Minecraft 26.4
 #### All Extensions 26.4
-* Repository maintenance: upstream Modern UI feat/wm sources were merged into the project for future porting; this build still uses the same core and keeps the same in-game behaviour as 3.14.9.5 仓库维护：合入上游 Modern UI feat/wm 源码供后续移植，本版本核心库与游戏内表现均与 3.14.9.5 一致
+* Text inputs now support system IME for smoother Chinese and other IME composition 文本框支持系统输入法，中文等组合输入更顺畅
+* Popup windows, context menus and tooltips now use the new window manager and compositor for more reliable layering, positioning and dismissal 弹窗、右键菜单与提示框改用新窗口管理与合成器，层级、定位和关闭更可靠
+* Fixed scrollbars not fading out properly 修复滚动条无法正常渐隐的问题
+* Images without a density are no longer scaled unexpectedly 未标注密度的图片不再被错误缩放
+* Color picker now follows theme attributes and remaining colors are exposed as theme attributes 颜色选择器改用主题属性，其余颜色也纳入主题属性
+* Improved locale fallback and default typeface selection 改进多语言回退与默认字体选择
+* Refined key modifier and key repeat handling 改进修饰键与按键重复处理
+* Resources can now vary by configuration, with faster and more stable resource and theme loading 资源支持按配置切换，资源与主题加载更快更稳定
 
 ### Modern UI 3.14.9.5
 Changes from

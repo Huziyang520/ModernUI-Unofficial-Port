@@ -22,7 +22,7 @@ import icyllis.modernui.ModernUI;
 import icyllis.modernui.R;
 import org.jspecify.annotations.NonNull;
 import icyllis.modernui.core.Context;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.graphics.text.FontFamily;
 import icyllis.modernui.mc.Config;
 
@@ -119,7 +119,7 @@ public class PreferredFontAccordion implements View.OnClickListener,
                 mSpinner.setAdapter(mAdapter = new ArrayAdapter<>(mParent.getContext(), values));
                 mSpinner.setOnItemSelectedListener(this);
                 updateSpinnerSelection();
-            }, Core.getUiThreadExecutor());
+            }, CoreCompat.getUiThreadExecutor());
 
             var params = new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT);
             params.gravity = Gravity.CENTER_VERTICAL;

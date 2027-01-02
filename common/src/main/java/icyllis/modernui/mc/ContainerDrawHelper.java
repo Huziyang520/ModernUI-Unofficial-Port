@@ -135,7 +135,7 @@ public final class ContainerDrawHelper {
             if (light2D) {
                 Lighting.setupForFlatItems();
             }
-            GLCore.glBindSampler(0, 0);
+            GLCoreCompat.glBindSampler(0, 0);
             RenderSystem.bindTexture(0);
             RenderSystem.enableCull();
             PoseStack localTransform = new PoseStack();

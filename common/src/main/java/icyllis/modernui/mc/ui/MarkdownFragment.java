@@ -46,7 +46,7 @@ public class MarkdownFragment extends Fragment {
         if (monoFont != Typeface.SANS_SERIF) {
             builder.usePlugin(new MarkflowPlugin() {
                 @Override
-                public void configureTheme(@NonNull MarkflowTheme.Builder builder) {
+                public void configureTheme(MarkflowTheme.Builder builder) {
                     builder.codeTypeface(monoFont);
                 }
             });

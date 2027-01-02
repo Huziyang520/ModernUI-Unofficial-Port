@@ -20,7 +20,7 @@ package icyllis.modernui.mc.fabric;
 
 import icyllis.modernui.annotation.MainThread;
 import icyllis.modernui.annotation.RenderThread;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.mc.*;
 import icyllis.modernui.mc.ui.CenterFragment2;
@@ -54,7 +54,7 @@ public final class UIManagerFabric extends UIManager {
 
     @RenderThread
     public static void initialize() {
-        Core.checkRenderThread();
+        CoreCompat.checkRenderThread();
         assert sInstance == null;
         sInstance = new UIManagerFabric();
         LOGGER.info(MARKER, "UI manager initialized");

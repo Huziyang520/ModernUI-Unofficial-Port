@@ -18,7 +18,7 @@
 
 package icyllis.modernui.mc.fabric;
 
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.mc.StillAlive;
 
 final class EventHandler {
@@ -26,7 +26,7 @@ final class EventHandler {
     static class Client {
 
         static void onRenderTick() {
-            Core.flushMainCalls();
+            CoreCompat.flushMainCalls();
             StillAlive.tick();
         }
     }

@@ -90,7 +90,7 @@ public abstract class EffectRenderType {
     }
 
     private static void makeWhiteTexture() {
-        /*ImmediateContext context = Core.requireImmediateContext();
+        /*ImmediateContext context = CoreCompat.requireImmediateContext();
         final int width = 8, height = 8;
         final int colorType = ColorInfo.CT_RGBA_8888;
         ImageDesc desc = context.getCaps().getDefaultColorImageDesc(

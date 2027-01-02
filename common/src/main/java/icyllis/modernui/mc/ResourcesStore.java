@@ -19,11 +19,12 @@
 package icyllis.modernui.mc;
 
 import icyllis.modernui.ModernUI;
-import icyllis.modernui.core.Core;
-import icyllis.modernui.system.Handler;
+import icyllis.modernui.core.CoreCompat;
+import icyllis.modernui.material.MaterialTheme;
 import icyllis.modernui.resources.AssetManager;
-import icyllis.modernui.resources.ResourcesImpl;
-import icyllis.modernui.resources.ResourcesLoader;
+import icyllis.modernui.resources.AssetPack;
+import icyllis.modernui.resources.Resources;
+import icyllis.modernui.system.Handler;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -39,10 +40,7 @@ public class ResourcesStore implements PreparableReloadListener {
 
     private static final ResourcesStore INSTANCE = new ResourcesStore();
 
-    //TODO this is not implemented in ModernUI fw
-    private ResourcesLoader mPackLoader;
-
-    private volatile Map<String, ResourcesLoader> mLoadersByMod = Collections.emptyMap();
+    private volatile Map<String, AssetPack> mPacksByMod = Collections.emptyMap();
 
     private ResourcesStore() {
     }
@@ -60,16 +58,16 @@ public class ResourcesStore implements PreparableReloadListener {
                                           @Nonnull Executor preparationExecutor,
                                           @Nonnull PreparationBarrier preparationBarrier,
                                           @Nonnull Executor reloadExecutor) {
-        final Map<String, ResourcesLoader> oldLoaders = mLoadersByMod;
+        final Map<String, AssetPack> oldPacks = mPacksByMod;
         return CompletableFuture.supplyAsync(() -> {
                     var listeners = MuiModApi.snapOnUpdateLoaderListeners();
-                    var result = new HashMap<String, ResourcesLoader>();
+                    var result = new HashMap<String, AssetPack>();
 
                     for (var e : listeners) {
                         var modid = e.getKey();
-                        var newLoader = e.getValue().onUpdateLoader(oldLoaders.get(modid), currentReload.resourceManager());
-                        if (newLoader != null) {
-                            result.put(modid, newLoader);
+                        var newPack = e.getValue().onUpdateLoader(oldPacks.get(modid), currentReload.resourceManager());
+                        if (newPack != null) {
+                            result.put(modid, newPack);
                         }
                     }
 
@@ -77,27 +75,23 @@ public class ResourcesStore implements PreparableReloadListener {
                 }, preparationExecutor)
                 .thenCompose(preparationBarrier::wait)
                 .thenAcceptAsync(r -> {
-                    Handler handler = Core.getUiHandlerAsync();
-                    if (r.equals(oldLoaders)) {
+                    Handler handler = CoreCompat.getUiHandlerAsync();
+                    if (r.equals(oldPacks)) {
                         if (handler != null) {
                             handler.post(() -> Config.CLIENT.applyTheme(false));
                         }
                         return;
                     }
-                    mLoadersByMod = r;
+                    mPacksByMod = r;
                     if (handler != null) {
                         handler.post(() -> {
-
                             var ab = new AssetManager.Builder();
-                            r.values().forEach(ab::addLoader);
+                            ab.addAssetPack(MaterialTheme.getAssetPack());
+                            r.values().forEach(ab::addAssetPack);
 
-                            var resources = ModernUI.getInstance().getResources();
-
-                            resources.getImpl().clearAllCaches();
-                            resources.setImpl(
-                                    new ResourcesImpl(ab.build(), resources.getDisplayMetrics(), resources.getConfiguration())
-                            );
-
+                            var old = ModernUI.getInstance().getResources();
+                            var resources = new Resources(ab.build(), old.getDisplayMetrics());
+                            ModernUIClient.getInstance().setResources(resources);
                             Config.CLIENT.applyTheme(true);
                         });
                     }

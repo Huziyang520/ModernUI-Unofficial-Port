@@ -24,7 +24,7 @@ import com.mojang.serialization.DataResult;
 import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
 import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
 import icyllis.modernui.ModernUI;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.system.Handler;
 import icyllis.modernui.graphics.Image;
 import icyllis.modernui.mc.*;
@@ -93,7 +93,7 @@ public class ModernUIFabricClient extends ModernUIClient implements ClientModIni
         var resourceLoader = ResourceLoader.get(PackType.CLIENT_RESOURCES);
         resourceLoader.registerReloadListener(ModernUIMod.location("resources"), ResourcesStore.getInstance());
         resourceLoader.registerReloadListener(ModernUIMod.location("client"), (ResourceManagerReloadListener) manager -> {
-            Handler handler = Core.getUiHandlerAsync();
+            Handler handler = CoreCompat.getUiHandlerAsync();
             // FML may throw ex, so it can be null
             if (handler != null) {
                 // Call in lambda, not in creating the lambda

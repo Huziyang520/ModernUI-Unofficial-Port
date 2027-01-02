@@ -82,6 +82,9 @@ import net.minecraft.client.gui.GuiPipeline;
 import icyllis.modernui.mc.text.TextLayoutEngine;
 import net.minecraft.client.gui.GuiPipeline;
 import icyllis.modernui.resources.TypedValue;
+import icyllis.modernui.system.Handler;
+import icyllis.modernui.system.Looper;
+import icyllis.modernui.system.Message;
 import net.minecraft.client.gui.GuiPipeline;
 import icyllis.modernui.text.*;
 import net.minecraft.client.gui.GuiPipeline;
@@ -369,12 +372,12 @@ public abstract class UIManager implements LifecycleOwner {
     @RenderThread
     public static void initializeRenderer() {
         final long t0 = System.nanoTime();
-        Core.checkRenderThread();
+        CoreCompat.checkRenderThread();
         Objects.requireNonNull(sInstance);
-        var immediateContext = Core.requireImmediateContext();
+        var immediateContext = CoreCompat.requireImmediateContext();
         if (immediateContext.getBackend() == Engine.BackendApi.kOpenGL
                 && (ModernUIMod.sDevelopment || DEBUG)) {
-            Core.glSetupDebugCallback();
+            CoreCompat.glSetupDebugCallback();
         }
         LOGGER.info(MARKER, "UI renderer initialized in {} ms", (System.nanoTime() - t0) / 1_000_000L);
     }
@@ -412,7 +415,7 @@ public abstract class UIManager implements LifecycleOwner {
             break;
         }
         mRoot.mSurface = RefCnt.move(mRoot.mSurface);
-        Core.requireUiRecordingContext().unref();
+        CoreCompat.requireUiRecordingContext().unref();
         LOGGER.debug(MARKER, "Quited UI thread");
     }
 
@@ -448,7 +451,7 @@ public abstract class UIManager implements LifecycleOwner {
      */
     static long getElapsedTime() {
         if (sInstance == null) {
-            return Core.timeMillis();
+            return CoreCompat.timeMillis();
         }
         return sInstance.mElapsedTimeMillis;
     }
@@ -460,7 +463,7 @@ public abstract class UIManager implements LifecycleOwner {
      */
     static long getFrameTimeNanos() {
         if (sInstance == null) {
-            return Core.timeNanos();
+            return CoreCompat.timeNanos();
         }
         return sInstance.mFrameTimeNanos;
     }
@@ -550,9 +553,9 @@ public abstract class UIManager implements LifecycleOwner {
     @UiThread
     private void init() {
         long startTime = System.nanoTime();
-        mLooper = Core.initUiThread();
+        mLooper = CoreCompat.initUiThread();
 
-        mRoot = this.new ViewRootImpl();
+        mRoot = this.new ViewRootImpl(mStage);
 
         mDecor = new WindowGroup(ModernUI.getInstance());
         mDecor.setWillNotDraw(true);
@@ -568,7 +571,7 @@ public abstract class UIManager implements LifecycleOwner {
 
         //mDecor.setLayoutTransition(new LayoutTransition());
 
-        mRoot.setView(mDecor);
+        mRoot.setView(mDecor, new WindowManager.LayoutParams());
         Window window = minecraft.getWindow();
         //noinspection ConstantValue
         if (window != null) {
@@ -668,7 +671,7 @@ public abstract class UIManager implements LifecycleOwner {
      */
     @MainThread
     public void onHoverMove(boolean natural) {
-        final long now = Core.timeNanos();
+        final long now = CoreCompat.timeNanos();
         final Window window = minecraft.getWindow();
         float x = cursorPixelX(window);
         float y = cursorPixelY(window);
@@ -685,13 +688,13 @@ public abstract class UIManager implements LifecycleOwner {
     // Hook method, DO NOT CALL
     public void onScroll(double scrollX, double scrollY) {
         if (mScreen != null) {
-            final long now = Core.timeNanos();
+            final long now = CoreCompat.timeNanos();
             final Window window = minecraft.getWindow();
             float x = cursorPixelX(window);
             float y = cursorPixelY(window);
             int mods = 0;
             if (minecraft.hasControlDown()) {
-                mods |= KeyEvent.META_CONTROL_ON;
+                mods |= KeyEvent.META_CTRL_ON;
             }
             // MC 26.3: the SDL-based InputConstants no longer defines the super-key codes,
             // so META_SUPER_ON cannot be detected this way anymore.
@@ -711,7 +714,7 @@ public abstract class UIManager implements LifecycleOwner {
         // and the screen must be a mui screen
         if (minecraft.gui.overlay() == null && mScreen != null) {
             //ModernUI.LOGGER.info(MARKER, "Button: {} {} {}", event.getButton(), event.getAction(), event.getMods());
-            final long now = Core.timeNanos();
+            final long now = CoreCompat.timeNanos();
             final Window window = minecraft.getWindow();
             float x = cursorPixelX(window);
             float y = cursorPixelY(window);
@@ -749,16 +752,16 @@ public abstract class UIManager implements LifecycleOwner {
     public void onKeyPress(int keyCode, int scanCode, int mods) {
         // MC 26.3: vanilla reports SDL scancodes; convert to GLFW key codes
         // for the core library (ESC=256 etc.), and KMOD to GLFW_MOD bits.
-        KeyEvent keyEvent = KeyEvent.obtain(Core.timeNanos(), KeyEvent.ACTION_DOWN,
+        KeyEvent keyEvent = KeyEvent.obtain(CoreCompat.timeNanos(), KeyEvent.ACTION_DOWN,
                 KeyCodes.toGlfwKey(keyCode), 0,
-                KeyCodes.toGlfwMods(mods), scanCode, 0);
+                KeyCodes.toGlfwMods(mods), scanCode, 0, 0);
         mRoot.enqueueInputEvent(keyEvent);
     }
 
     public void onKeyRelease(int keyCode, int scanCode, int mods) {
-        KeyEvent keyEvent = KeyEvent.obtain(Core.timeNanos(), KeyEvent.ACTION_UP,
+        KeyEvent keyEvent = KeyEvent.obtain(CoreCompat.timeNanos(), KeyEvent.ACTION_UP,
                 KeyCodes.toGlfwKey(keyCode), 0,
-                KeyCodes.toGlfwMods(mods), scanCode, 0);
+                KeyCodes.toGlfwMods(mods), scanCode, 0, 0);
         mRoot.enqueueInputEvent(keyEvent);
     }
 
@@ -1023,7 +1026,7 @@ public abstract class UIManager implements LifecycleOwner {
             return false;
         }
         mCharInputBuffer.appendCodePoint(ch);
-        Core.postOnMainThread(mCommitCharInput);
+        CoreCompat.postOnMainThread(mCommitCharInput);
         return true;//root.charTyped(codePoint, modifiers);
     }
 
@@ -1064,7 +1067,7 @@ public abstract class UIManager implements LifecycleOwner {
 
 
         @RawPtr
-        ImmediateContext context = Core.requireImmediateContext();
+        ImmediateContext context = CoreCompat.requireImmediateContext();
 
         var frameTask = mRoot.swapFrameTask();
         @SharedPtr
@@ -1213,6 +1216,8 @@ public abstract class UIManager implements LifecycleOwner {
      */
     @MainThread
     void resize(int width, int height) {
+        mStage.width = width;
+        mStage.height = height;
         if (mRoot != null) {
             mRoot.mHandler.post(() -> mRoot.setFrame(width, height));
         }
@@ -1224,7 +1229,7 @@ public abstract class UIManager implements LifecycleOwner {
             return;
         }
         boolean layoutRtl = forceRTL ||
-                TextUtils.getLayoutDirectionFromLocale(ModernUI.getSelectedLocale()) == View.LAYOUT_DIRECTION_RTL;
+                CoreCompat.getLayoutDirectionFromLocale(ModernUI.getSelectedLocale()) == View.LAYOUT_DIRECTION_RTL;
         mDecor.setLayoutDirection(layoutRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LOCALE);
         mDecor.requestLayout();
         mTooltipRenderer.mLayoutRTL = layoutRtl;
@@ -1377,7 +1382,7 @@ public abstract class UIManager implements LifecycleOwner {
     public void onRenderFrame(long frame, int stage) {
         if (stage == MuiModApi.RENDER_STAGE_UPDATE) {
             final long lastFrameTime = mFrameTimeNanos;
-            mFrameTimeNanos = Core.timeNanos();
+            mFrameTimeNanos = CoreCompat.timeNanos();
             final long deltaMillis = (mFrameTimeNanos - lastFrameTime) / 1000000;
             mElapsedTimeMillis += deltaMillis;
             // coordinates UI thread
@@ -1398,7 +1403,7 @@ public abstract class UIManager implements LifecycleOwner {
                 }*/
             }
         } else if (stage == MuiModApi.RENDER_STAGE_PRESENT) {
-            var context = Core.requireImmediateContext();
+            var context = CoreCompat.requireImmediateContext();
             if (mFrameTimeNanos - mLastPurgeNanos >= 20_000_000_000L) {
                 mLastPurgeNanos = mFrameTimeNanos;
                 context.performDeferredCleanup(120_000);
@@ -1469,7 +1474,7 @@ public abstract class UIManager implements LifecycleOwner {
         FontResourceManager.getInstance().close();
         ImageStore.getInstance().clear();
         System.gc();
-        Core.requireImmediateContext().unref();
+        CoreCompat.requireImmediateContext().unref();
         // release the resources we own on Minecraft's Vulkan device while it is still alive
         VanillaVulkanIntegration.close();
         if (sInstance != null) {
@@ -1490,15 +1495,71 @@ public abstract class UIManager implements LifecycleOwner {
         LOGGER.debug(MARKER, "Quited Modern UI");
     }
 
-    @UiThread
+    final StageImpl mStage = new StageImpl();
+
+    protected class StageImpl implements Stage {
+        volatile int width = 854;
+        volatile int height = 480;
+
+        @Override
+        public int getWidth() {
+            return width;
+        }
+
+        @Override
+        public int getHeight() {
+            return height;
+        }
+
+        @Override
+        public void postComposition() {
+        }
+
+        @Override
+        public void markForComposition() {
+        }
+
+        @Override
+        public icyllis.arc3d.sketch.Surface createSurface(ImageInfo info) {
+            return GraniteSurface.makeRenderTarget(
+                    CoreCompat.requireUiRecordingContext(), info, false,
+                    Engine.SurfaceOrigin.kUpperLeft, null);
+        }
+
+        @Override
+        public void doRemoveView(ViewRoot root) {
+        }
+
+        @Override
+        public long getWindow() {
+            var window = minecraft.getWindow();
+            return window != null ? window.handle() : 0L;
+        }
+
+        @Override
+        public void addView(View view, ViewGroup.LayoutParams params) {
+        }
+
+        @Override
+        public void updateViewLayout(View view, ViewGroup.LayoutParams params) {
+        }
+
+        @Override
+        public void removeView(View view) {
+        }
+    }
+
     protected class ViewRootImpl extends ViewRoot {
+
+        protected ViewRootImpl(Stage stage) {
+            super(ModernUI.getInstance(), stage);
+        }
 
         private final Rect mGlobalRect = new Rect();
 
         ContextMenuBuilder mContextMenu;
         MenuHelper mContextMenuHelper;
 
-        GraniteSurface mSurface;
         Recording mLastFrameTask;
 
         private long mLastPurgeNanos;
@@ -1570,45 +1631,9 @@ public abstract class UIManager implements LifecycleOwner {
         }
 
         @Override
-        protected Canvas beginDrawLocked(int width, int height) {
-            synchronized (mRenderLock) {
-                if (mSurface == null ||
-                        mSurface.getWidth() != width ||
-                        mSurface.getHeight() != height) {
-                    if (width > 0 && height > 0) {
-                        mSurface = RefCnt.move(mSurface, GraniteSurface.makeRenderTarget(
-                                Core.requireUiRecordingContext(),
-                                ImageInfo.make(width, height,
-                                        ColorInfo.CT_RGBA_8888, ColorInfo.AT_PREMUL,
-                                        ColorSpaces.SRGB),
-                                false,
-                                Engine.SurfaceOrigin.kUpperLeft,
-                                null
-                        ));
-                        // A freshly allocated render target holds undefined GPU memory, and the
-                        // UI paints translucent backgrounds first, so the undefined pixels show
-                        // through as random colors until something opaque covers them.
-                        mSurface.getCanvas().clear(0);
-                    }
-                }
-                if (mSurface != null && width > 0 && height > 0) {
-                    if (mClearSurfaceRequested) {
-                        // the surface may still hold the previous screen (or undefined memory
-                        // after a re-allocation); the UI draws translucent content first, so
-                        // that would show through as a flash of stale/garbage pixels
-                        mClearSurfaceRequested = false;
-                        mSurface.getCanvas().clear(0);
-                    }
-                    return new ArcCanvas(mSurface.getCanvas());
-                }
-                return null;
-            }
-        }
-
-        @Override
         protected void endDrawLocked(@Nonnull Canvas canvas) {
             canvas.restoreToCount(1);
-            Recording task = Core.requireUiRecordingContext().snap();
+            Recording task = CoreCompat.requireUiRecordingContext().snap();
             final long openStart = mScreenOpenStartNanos;
             if (openStart != 0) {
                 mScreenOpenStartNanos = 0;
@@ -1635,7 +1660,7 @@ public abstract class UIManager implements LifecycleOwner {
                 }
                 mLastFrameTask = null;
             }
-            var context = Core.requireUiRecordingContext();
+            var context = CoreCompat.requireUiRecordingContext();
             if (System.nanoTime() - mLastPurgeNanos >= 20_000_000_000L) {
                 mLastPurgeNanos = System.nanoTime();
                 context.performDeferredCleanup(120_000);
@@ -1647,7 +1672,7 @@ public abstract class UIManager implements LifecycleOwner {
         private ImageProxy getLayer() {
             synchronized (mRenderLock) {
                 if (mSurface != null) {
-                    return RefCnt.create(mSurface.getBackingTarget());
+                    return RefCnt.create(((GraniteSurface) mSurface).getBackingTarget());
                 } else {
                     return null;
                 }
@@ -1668,7 +1693,7 @@ public abstract class UIManager implements LifecycleOwner {
             ImageProxy layer;
             synchronized (mRenderLock) {
                 if (mSurface != null) {
-                    layer = RefCnt.create(mSurface.getBackingTarget());
+                    layer = RefCnt.create(((GraniteSurface) mSurface).getBackingTarget());
                 } else {
                     layer = null;
                 }
@@ -1778,7 +1803,7 @@ public abstract class UIManager implements LifecycleOwner {
             OnBackPressedDispatcherOwner {
         HostCallbacks() {
             super(ModernUI.getInstance(), new Handler(Looper.myLooper()));
-            assert Core.isOnUiThread();
+            assert CoreCompat.isOnUiThread();
         }
 
         @Nullable

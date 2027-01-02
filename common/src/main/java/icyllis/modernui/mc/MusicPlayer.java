@@ -20,7 +20,7 @@ package icyllis.modernui.mc;
 
 import org.jspecify.annotations.Nullable;
 import icyllis.modernui.audio.*;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 
@@ -77,7 +77,7 @@ public class MusicPlayer {
         clearTrack();
         CompletableFuture.supplyAsync(() -> {
             try (FileChannel channel = FileChannel.open(path, StandardOpenOption.READ)) {
-                ByteBuffer nativeEncodedData = Core.readIntoNativeBuffer(channel).flip();
+                ByteBuffer nativeEncodedData = CoreCompat.readIntoNativeBuffer(channel).flip();
                 VorbisPullDecoder decoder = new VorbisPullDecoder(nativeEncodedData);
                 return new Track(decoder);
             } catch (IOException e) {
@@ -93,7 +93,7 @@ public class MusicPlayer {
             if (mOnTrackLoadCallback != null) {
                 mOnTrackLoadCallback.accept(track);
             }
-        }, Core.getUiThreadExecutor());
+        }, CoreCompat.getUiThreadExecutor());
     }
 
     public void setOnTrackLoadCallback(Consumer<Track> onTrackLoadCallback) {

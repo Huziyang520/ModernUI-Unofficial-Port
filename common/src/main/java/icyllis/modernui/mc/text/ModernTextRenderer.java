@@ -378,8 +378,8 @@ public final class ModernTextRenderer {
     }
 
     /*public static void change(boolean global, boolean shadow) {
-        RenderCore.checkRenderThread();
-        if (RenderCore.isInitialized()) {
+        RenderCoreCompat.checkRenderThread();
+        if (RenderCoreCompat.isInitialized()) {
             instance.mGlobalRenderer = global;
             instance.mAllowShadow = shadow;
         }

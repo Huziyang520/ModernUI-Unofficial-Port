@@ -35,7 +35,7 @@ import icyllis.arc3d.engine.Swizzle;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import icyllis.modernui.annotation.RenderThread;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.VanillaVulkanIntegration;
 import icyllis.modernui.mc.VulkanModIntegration;
@@ -539,7 +539,7 @@ public class ModernFontAtlas extends MuiTexture {
                 LOGGER.info(GlyphManager.MARKER, "Key 0x{}: {}",
                         Long.toHexString(glyph.getLongKey()), glyph.getValue());
             }
-        } else if (Core.isOnRenderThread()) {
+        } else if (CoreCompat.isOnRenderThread()) {
             LOGGER.info(GlyphManager.MARKER, "{}, Glyphs: {}", name, mGlyphs.size());
             /*if (mTexture == null)
                 return;

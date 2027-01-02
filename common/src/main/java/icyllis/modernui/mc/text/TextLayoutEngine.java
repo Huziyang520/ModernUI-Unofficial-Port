@@ -25,7 +25,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.serialization.JsonOps;
 import icyllis.modernui.ModernUI;
 import icyllis.modernui.annotation.RenderThread;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.graphics.Bitmap;
 import icyllis.modernui.graphics.text.*;
 import icyllis.modernui.mc.*;
@@ -456,7 +456,7 @@ public class TextLayoutEngine extends FontResourceManager
         }
 
         Locale locale = ModernUI.getSelectedLocale();
-        boolean layoutRtl = TextUtils.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL;
+        boolean layoutRtl = CoreCompat.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL;
         mTextDirectionHeuristic = switch (sTextDirection) {
             case View.TEXT_DIRECTION_ANY_RTL -> TextDirectionHeuristics.ANYRTL_LTR;
             case View.TEXT_DIRECTION_LTR -> TextDirectionHeuristics.LTR;
@@ -534,7 +534,7 @@ public class TextLayoutEngine extends FontResourceManager
 
     @Override
     public void onWindowResize(int width, int height, int newScale, int oldScale) {
-        if (Core.getRenderThread() != null) {
+        if (CoreCompat.getRenderThread() != null) {
             boolean reload = (newScale != oldScale);
             if (!reload) {
                 Boolean forceUnicodeFont = Minecraft.getInstance().options.forceUnicodeFont().get();

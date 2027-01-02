@@ -233,7 +233,7 @@ public class BitmapFont implements Font, AutoCloseable {
         }
         mTexture = new DynamicTexture(mName::toString, nativeImage); // transfer ownership
         Minecraft.getInstance().getTextureManager().register(mTextureName, mTexture);
-        /*ImmediateContext context = Core.requireImmediateContext();
+        /*ImmediateContext context = CoreCompat.requireImmediateContext();
         ImageDesc desc = context.getCaps().getDefaultColorImageDesc(
                 Engine.ImageType.k2D,
                 mBitmap.getColorType(),
@@ -280,9 +280,9 @@ public class BitmapFont implements Font, AutoCloseable {
                         "nothingToDraw: {}, fitsInAtlas: {}, dedicatedTexture: {}",
                 index, mName, getAscent(), getDescent(), mGlyphs.size(),
                 nothingToDraw(), fitsInAtlas(), mTexture);
-        /*if (path != null && mTexture != null && Core.isOnRenderThread()) {
+        /*if (path != null && mTexture != null && CoreCompat.isOnRenderThread()) {
             ModernFontAtlas.dumpAtlas(
-                    (GLCaps) Core.requireImmediateContext().getCaps(),
+                    (GLCaps) CoreCompat.requireImmediateContext().getCaps(),
                     mTexture,
                     Bitmap.Format.RGBA_8888,
                     path);

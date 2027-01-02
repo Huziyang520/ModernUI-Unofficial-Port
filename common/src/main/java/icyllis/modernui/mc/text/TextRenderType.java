@@ -460,7 +460,7 @@ public abstract class TextRenderType {
 
     /*private static void ensureLinearFontSampler() {
         if (sLinearFontSampler == null) {
-            ImmediateContext context = Core.requireImmediateContext();
+            ImmediateContext context = CoreCompat.requireImmediateContext();
             // default state is bilinear
             sLinearFontSampler = (GLSampler) context.getResourceProvider().findOrCreateCompatibleSampler(
                     SamplerDesc.make(SamplerDesc.FILTER_LINEAR, SamplerDesc.MIPMAP_MODE_LINEAR));
@@ -664,7 +664,7 @@ public abstract class TextRenderType {
         if (smart) {
             try {
                 // Caps is thread-safe, there's safe publication
-                if (((GLCaps) Core.peekImmediateContext()
+                if (((GLCaps) CoreCompat.peekImmediateContext()
                         .getCaps()).getGLSLVersion() >= 400) {
                     if (sCurrentPipelineSDFFill != PIPELINE_SDF_FILL_SMART) {
                         sCurrentPipelineSDFFill = PIPELINE_SDF_FILL_SMART;

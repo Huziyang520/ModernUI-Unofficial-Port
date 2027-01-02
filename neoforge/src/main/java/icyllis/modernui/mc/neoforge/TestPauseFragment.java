@@ -27,6 +27,8 @@ import org.jspecify.annotations.NonNull;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.graphics.*;
+import icyllis.modernui.graphics.Gravity;
+import icyllis.modernui.view.LayoutTransition;
 import icyllis.modernui.graphics.drawable.ImageDrawable;
 import icyllis.modernui.graphics.drawable.ShapeDrawable;
 import icyllis.modernui.mc.ExtendedGuiGraphics;

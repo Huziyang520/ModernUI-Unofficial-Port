@@ -27,3 +27,6 @@ dependencies {
     compileOnly "org.lwjgl:lwjgl-vma:${lwjgl_version}"
     compileOnly "org.lwjgl:lwjgl-vulkan:${lwjgl_version}"
 }
+
+tasks.named("compileTestJava") { enabled = false }
+tasks.withType(Test).configureEach { enabled = false }

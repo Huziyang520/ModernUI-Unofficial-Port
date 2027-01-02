@@ -19,7 +19,7 @@
 package icyllis.modernui.mc.neoforge;
 
 import icyllis.modernui.ModernUI;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.StillAlive;
 import net.minecraft.network.chat.CommonComponents;
@@ -108,8 +108,8 @@ final class EventHandler {
         static void onPlayerLogin(@Nonnull ClientPlayerNetworkEvent.LoggedInEvent event) {
             if (ModernUIForge.isDeveloperMode()) {
                 LocalPlayer player = event.getPlayer();
-                if (player != null && RenderCore.glCapabilitiesErrors > 0) {
-                    player.sendMessage(new TextComponent("[Modern UI] There are " + RenderCore.glCapabilitiesErrors +
+                if (player != null && RenderCoreCompat.glCapabilitiesErrors > 0) {
+                    player.sendMessage(new TextComponent("[Modern UI] There are " + RenderCoreCompat.glCapabilitiesErrors +
                             " GL capabilities that are not supported by your GPU, see debug.log for detailed info")
                             .withStyle(ChatFormatting.RED), Util.NIL_UUID);
                 }
@@ -144,13 +144,13 @@ final class EventHandler {
 
         @SubscribeEvent
         static void onRenderFramePre(@Nonnull RenderFrameEvent.Pre event) {
-            Core.flushMainCalls();
+            CoreCompat.flushMainCalls();
             StillAlive.tick();
         }
 
         @SubscribeEvent
         static void onRenderFramePost(@Nonnull RenderFrameEvent.Post event) {
-            Core.flushMainCalls();
+            CoreCompat.flushMainCalls();
             StillAlive.tick();
         }
 

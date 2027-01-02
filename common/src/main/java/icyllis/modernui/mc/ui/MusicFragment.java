@@ -24,9 +24,10 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import icyllis.modernui.audio.FFT;
 import icyllis.modernui.core.Context;
-import icyllis.modernui.core.Core;
+import icyllis.modernui.core.CoreCompat;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.graphics.*;
+import icyllis.modernui.graphics.Gravity;
 import icyllis.modernui.graphics.drawable.Drawable;
 import icyllis.modernui.mc.MusicPlayer;
 import icyllis.modernui.resources.TypedValue;
@@ -387,7 +388,7 @@ public class MusicFragment extends Fragment {
             }
             mActualAmplitudeLength = len;
 
-            final long now = Core.timeMillis();
+            final long now = CoreCompat.timeMillis();
             scheduleSelf(mAnimationRunnable, now);
         }
 
