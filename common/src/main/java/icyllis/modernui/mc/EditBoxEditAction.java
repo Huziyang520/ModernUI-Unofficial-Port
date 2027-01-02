@@ -20,7 +20,7 @@ package icyllis.modernui.mc;
 
 import icyllis.modernui.core.UndoOperation;
 import icyllis.modernui.core.UndoOwner;
-import icyllis.modernui.util.Parcel;
+import icyllis.modernui.system.Parcel;
 import net.minecraft.client.gui.components.EditBox;
 
 import javax.annotation.Nonnull;

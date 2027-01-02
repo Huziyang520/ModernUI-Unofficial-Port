@@ -18,7 +18,7 @@
 
 package icyllis.modernui.mc;
 
-import icyllis.modernui.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import icyllis.modernui.audio.*;
 import icyllis.modernui.core.Core;
 
