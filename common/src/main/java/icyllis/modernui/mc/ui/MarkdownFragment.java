@@ -18,8 +18,8 @@
 
 package icyllis.modernui.mc.ui;
 
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import icyllis.modernui.annotation.NonNull;
+import icyllis.modernui.annotation.Nullable;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.markflow.Markflow;
 import icyllis.modernui.markflow.MarkflowPlugin;

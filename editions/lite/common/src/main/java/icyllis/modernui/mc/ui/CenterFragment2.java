@@ -18,8 +18,8 @@
 
 package icyllis.modernui.mc.ui;
 
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import icyllis.modernui.annotation.NonNull;
+import icyllis.modernui.annotation.Nullable;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.mc.ModernUIMod;
 import icyllis.modernui.mc.ui.lite.YaclBridge;

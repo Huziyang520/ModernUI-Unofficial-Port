@@ -27,7 +27,7 @@ import icyllis.arc3d.vulkan.VulkanBackendContext;
 import icyllis.arc3d.vulkan.VulkanImage;
 import icyllis.arc3d.vulkan.VulkanImageView;
 import icyllis.arc3d.vulkan.VulkanMemoryAllocator;
-import icyllis.modernui.renderer.VulkanManager;
+import icyllis.modernui.core.VulkanManager;
 import net.vulkanmod.vulkan.Vulkan;
 import net.vulkanmod.vulkan.device.DeviceManager;
 import net.vulkanmod.vulkan.memory.MemoryManager;

@@ -20,7 +20,7 @@ package icyllis.modernui.mc.mixin;
 
 import com.ibm.icu.text.BreakIterator;
 import icyllis.modernui.ModernUI;
-import icyllis.modernui.text.WordIterator;
+import icyllis.modernui.text.method.WordIterator;
 import net.minecraft.client.StringSplitter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

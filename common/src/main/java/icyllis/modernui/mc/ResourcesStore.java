@@ -20,7 +20,7 @@ package icyllis.modernui.mc;
 
 import icyllis.modernui.ModernUI;
 import icyllis.modernui.core.Core;
-import icyllis.modernui.system.Handler;
+import icyllis.modernui.core.Handler;
 import icyllis.modernui.resources.AssetManager;
 import icyllis.modernui.resources.ResourcesImpl;
 import icyllis.modernui.resources.ResourcesLoader;

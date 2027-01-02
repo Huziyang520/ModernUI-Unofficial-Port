@@ -22,7 +22,7 @@ import com.ibm.icu.text.BreakIterator;
 import icyllis.modernui.core.UndoManager;
 import icyllis.modernui.core.UndoOwner;
 import icyllis.modernui.mc.*;
-import icyllis.modernui.text.WordIterator;
+import icyllis.modernui.text.method.WordIterator;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.util.Util;

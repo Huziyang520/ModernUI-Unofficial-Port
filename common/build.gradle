@@ -34,7 +34,7 @@ dependencies {
     compileOnly 'org.spongepowered:mixin:0.8.7'
     compileOnly 'org.ow2.asm:asm-tree:9.8'
 
-    implementation project(':modernui-core')
+    implementation("dev.icyllis:modernui-core:${tv('core_version', core_version)}")
     implementation("icyllis.modernui:ModernUI-Markflow:3.12.0") {
         transitive = false
     }

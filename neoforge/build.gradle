@@ -95,12 +95,8 @@ dependencies {
             transitive = false
         }
     }
-    implementation project(':modernui-core')
-    implementation project(':modernui-base')
-    shadow(project(':modernui-core')) {
-        transitive = false
-    }
-    shadow(project(':modernui-base')) {
+    implementation("dev.icyllis:modernui-core:${core_version}")
+    shadow("dev.icyllis:modernui-core:${core_version}") {
         transitive = false
     }
     implementation("icyllis.modernui:ModernUI-Markflow:3.12.0") {

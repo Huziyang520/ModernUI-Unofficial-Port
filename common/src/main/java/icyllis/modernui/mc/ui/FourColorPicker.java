@@ -19,7 +19,7 @@
 package icyllis.modernui.mc.ui;
 
 import icyllis.modernui.R;
-import org.jspecify.annotations.NonNull;
+import icyllis.modernui.annotation.NonNull;
 import icyllis.modernui.annotation.Size;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.graphics.Canvas;
