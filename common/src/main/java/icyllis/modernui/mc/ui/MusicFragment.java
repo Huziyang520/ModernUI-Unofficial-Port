@@ -20,8 +20,8 @@ package icyllis.modernui.mc.ui;
 
 import icyllis.modernui.R;
 import icyllis.modernui.animation.AnimationUtils;
-import icyllis.modernui.annotation.NonNull;
-import icyllis.modernui.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import icyllis.modernui.audio.FFT;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.core.Core;

@@ -137,12 +137,16 @@ publishing {
 
 subprojects {
     apply plugin: 'java'
+    if (project.name == 'modernui-base' || project.name == 'modernui-core') {
+        apply plugin: 'java-library'
+    }
 
     group = 'icyllis.modernui'
 
     java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
     repositories {
+        mavenLocal()
         mavenCentral()
         maven {
             url "https://central.sonatype.com/repository/maven-snapshots"
@@ -163,6 +167,7 @@ subprojects {
     dependencies {
         compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
         compileOnly 'org.jetbrains:annotations:26.0.2'
+        compileOnly 'org.jspecify:jspecify:1.0.0'
         testCompileOnly 'com.google.code.findbugs:jsr305:3.0.2'
         testCompileOnly 'org.jetbrains:annotations:26.0.2'
     }

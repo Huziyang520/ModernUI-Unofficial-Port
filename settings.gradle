@@ -24,6 +24,12 @@ pluginManagement {
 
 rootProject.name = 'ModernUI-MC'
 
+include 'modernui-base'
+project(':modernui-base').projectDir = file('base')
+
+include 'modernui-core'
+project(':modernui-core').projectDir = file('core')
+
 include 'common'
 
 include 'neoforge'
