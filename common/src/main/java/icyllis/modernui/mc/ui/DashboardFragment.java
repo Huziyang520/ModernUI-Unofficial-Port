@@ -192,11 +192,10 @@ public class DashboardFragment extends Fragment {
                         tv.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
                         tv.setMovementMethod(LinkMovementMethod.getInstance());
                         markflow.setMarkdown(tv, I18n.get("gui.modernui.whatsNewIn_s",
-                                "Modern UI 3.14.9.3.263") + """
+                                "Modern UI 3.14.9.6") + """
                                 
                                 ----
-                                * The in-game footer now states this build's licence and how it is distributed: licensed under LGPLv3, unofficial distribution by Huziyang520, authorized by BloCamLimb 界面底部版权栏改为声明本非官方版的许可证与分发信息（LGPLv3，由 Huziyang520 非官方分发，经 BloCamLimb 授权）
-                                * The tooltip border style preview now matches the original's rounded four-corner block 提示框边框样式的预览色块恢复为原模组的圆角外观""");
+                                * Repository maintenance: upstream Modern UI feat/wm sources were merged into the project for future porting; this build still uses the same core and keeps the same in-game behaviour as 3.14.9.5 仓库维护：合入上游 Modern UI feat/wm 源码供后续移植，本版本核心库与游戏内表现均与 3.14.9.5 一致""");
                         var params = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
                         params.bottomMargin = content.dp(20);
                         inner.addView(tv, params);

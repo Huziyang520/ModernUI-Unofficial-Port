@@ -1,6 +1,12 @@
 Changelogs
 ===
 
+### Modern UI 3.14.9.6
+Changes from
+* 3.14.9.5 → 3.14.9.6 for Minecraft 26.4
+#### All Extensions 26.4
+* Repository maintenance: upstream Modern UI feat/wm sources were merged into the project for future porting; this build still uses the same core and keeps the same in-game behaviour as 3.14.9.5 仓库维护：合入上游 Modern UI feat/wm 源码供后续移植，本版本核心库与游戏内表现均与 3.14.9.5 一致
+
 ### Modern UI 3.14.9.5
 Changes from
 * 3.14.9.4-fix → 3.14.9.5 for Minecraft 26.4
